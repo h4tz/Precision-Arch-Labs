@@ -38,9 +38,24 @@ then visit http://localhost:8000
 
 Any static host works (Netlify, Vercel, Cloudflare Pages, GitHub Pages). Point it at this folder; there is nothing to build.
 
+## Checkout (mock Stripe)
+
+In `build.html`, **Add to order** puts the arch in the order drawer with its price (per arch, from `PRICE`: Zirconia arch $999, On Ti-base $999, On Ti-bar $1,499, Unfinished $599; "Upper and lower" counts as two arches). **Checkout** opens a Stripe-style payment step in the drawer, and paying shows an order confirmation and clears the cart.
+
+The payment is simulated by `MockStripe` in the page: no network calls, nothing is charged and no card data is kept. Test cards:
+
+| Card | Result |
+|---|---|
+| `4242 4242 4242 4242` | Succeeds |
+| `4000 0000 0000 0002` | Declined |
+| `4000 0000 0000 9995` | Insufficient funds |
+| `4000 0000 0000 0069` | Expired card |
+| `4000 0000 0000 0127` | Incorrect CVC |
+
+Any future expiry date and any CVC work. `MockStripe.createPaymentIntent()` and `MockStripe.confirmCardPayment()` match the shape of the real flow (server creates a PaymentIntent, Stripe.js confirms it), so they can be swapped for real Stripe later.
+
 ## Not yet connected
 
-- Checkout / order submission and file upload sending (the form validates but does not send anything yet)
+- Real payments (see above) and sending the uploaded files with the order
 - Newsletter sign-up
-- "Log in" / "Create account" links
 - Warranty terms link

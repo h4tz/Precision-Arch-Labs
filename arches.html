@@ -12,7 +12,7 @@
    IDEA: one full arch on a white bench — the only thing we make, shown two ways.
    PICTURE: a drawn full-arch prosthesis that slides a titanium bar in and out beneath it.
    COLOUR+TYPE: white + graphite ink; zirconia ivories are the only colour; Inter Tight + Inter.
-   LAYOUT: utility bar → header → hero with dispatch clock → the two arches → arch builder → how it works → footer. */
+   LAYOUT: header → hero with dispatch clock → the two arches → arch builder → how it works → footer. */
 :root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#0E0F11);--sf:light-dark(#F4F4F2,#17181B);--sf2:light-dark(#ECECE9,#1F2024);--ink:light-dark(#121316,#EDEDEB);--mute:light-dark(#6A6D73,#9A9DA3);--line:light-dark(#E4E4E0,#2A2B30);--btn:light-dark(#121316,#F2F1EC);--btnInk:light-dark(#fff,#121316)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -92,10 +92,6 @@ p{margin:0}button{font:inherit;color:inherit}a{color:inherit}
 
 
 <style>
-.util{background:var(--btn);color:var(--btnInk);font-size:13px}
-.util .wrap{display:flex;justify-content:space-between;gap:16px;min-height:38px;align-items:center;flex-wrap:wrap}
-.util a{text-decoration:none;opacity:.85}.util a:hover{opacity:1}
-.util .r{display:flex;gap:18px}
 .top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:22px;height:68px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 17px "Inter Tight",sans-serif;letter-spacing:-.01em;white-space:nowrap}
@@ -109,10 +105,9 @@ p{margin:0}button{font:inherit;color:inherit}a{color:inherit}
 .menu{display:none}
 @media(max-width:1180px){.srch{width:44px;padding:0;justify-content:center}.srch input{display:none}}
 @media(max-width:1020px){.top nav{display:none}.menu{display:grid}.srch{width:auto;flex:1}}
-@media(max-width:560px){.srch{display:none}.menu{margin-left:auto}.util .r{display:none}}
+@media(max-width:560px){.srch{display:none}.menu{margin-left:auto}}
 .mnav{display:none;border-top:1px solid var(--line);padding:8px max(4vw,18px) 16px}.mnav.on{display:grid}.mnav a{padding:14px 0;text-decoration:none;border-bottom:1px solid var(--line)}
 </style>
-<div class="util"><div class="wrap"><span>Call <a href="tel:+13313061545" style="color:inherit">+1 331 306 1545</a></span><div class="r"><a href="#">Log in</a><a href="#">Create account</a></div></div></div>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="index.html" aria-label="Precision Arches Lab — home"><img class="lg-l plogo" src="img/logo-light.webp" alt="PAL — Precision Arches Lab" width="725" height="224"><img class="lg-d plogo" src="img/logo-dark.webp" alt="PAL — Precision Arches Lab" width="723" height="224"></a>

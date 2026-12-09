@@ -12,7 +12,7 @@
    IDEA: one full arch on a white bench — the only thing we make, shown two ways.
    PICTURE: a drawn full-arch prosthesis that slides a titanium bar in and out beneath it.
    COLOUR+TYPE: white + graphite ink; zirconia ivories are the only colour; Inter Tight + Inter.
-   LAYOUT: utility bar → header → hero with dispatch clock → the two arches → arch builder → how it works → footer. */
+   LAYOUT: header → hero with dispatch clock → the two arches → arch builder → how it works → footer. */
 :root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#0E0F11);--sf:light-dark(#F4F4F2,#17181B);--sf2:light-dark(#ECECE9,#1F2024);--ink:light-dark(#121316,#EDEDEB);--mute:light-dark(#6A6D73,#9A9DA3);--line:light-dark(#E4E4E0,#2A2B30);--btn:light-dark(#121316,#F2F1EC);--btnInk:light-dark(#fff,#121316)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -92,10 +92,6 @@ p{margin:0}button{font:inherit;color:inherit}a{color:inherit}
 
 
 <style>
-.util{background:var(--btn);color:var(--btnInk);font-size:13px}
-.util .wrap{display:flex;justify-content:space-between;gap:16px;min-height:38px;align-items:center;flex-wrap:wrap}
-.util a{text-decoration:none;opacity:.85}.util a:hover{opacity:1}
-.util .r{display:flex;gap:18px}
 .top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:22px;height:68px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 17px "Inter Tight",sans-serif;letter-spacing:-.01em;white-space:nowrap}
@@ -109,10 +105,9 @@ p{margin:0}button{font:inherit;color:inherit}a{color:inherit}
 .menu{display:none}
 @media(max-width:1180px){.srch{width:44px;padding:0;justify-content:center}.srch input{display:none}}
 @media(max-width:1020px){.top nav{display:none}.menu{display:grid}.srch{width:auto;flex:1}}
-@media(max-width:560px){.srch{display:none}.menu{margin-left:auto}.util .r{display:none}}
+@media(max-width:560px){.srch{display:none}.menu{margin-left:auto}}
 .mnav{display:none;border-top:1px solid var(--line);padding:8px max(4vw,18px) 16px}.mnav.on{display:grid}.mnav a{padding:14px 0;text-decoration:none;border-bottom:1px solid var(--line)}
 </style>
-<div class="util"><div class="wrap"><span>Call <a href="tel:+13313061545" style="color:inherit">+1 331 306 1545</a></span><div class="r"><a href="#">Log in</a><a href="#">Create account</a></div></div></div>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="index.html" aria-label="Precision Arches Lab — home"><img class="lg-l plogo" src="img/logo-light.webp" alt="PAL — Precision Arches Lab" width="725" height="224"><img class="lg-d plogo" src="img/logo-dark.webp" alt="PAL — Precision Arches Lab" width="723" height="224"></a>
@@ -491,6 +486,38 @@ footer .bt{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;bo
 .df{padding:20px 22px;border-top:1px solid var(--line);display:grid;gap:10px}.df p{font-size:13px;color:var(--mute)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);visibility:hidden;background:var(--btn);color:var(--btnInk);padding:12px 18px;border-radius:12px;font-size:14px;z-index:70;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .toast.on{transform:translate(-50%,0);visibility:visible}
+/* checkout — mock Stripe payment step inside the order drawer */
+.dh{gap:6px}.dh h3{flex:1}
+.ckv{display:none;flex:1;min-height:0;flex-direction:column}
+#dAside[data-v=cart] .ckv[data-v=cart],#dAside[data-v=pay] .ckv[data-v=pay],#dAside[data-v=done] .ckv[data-v=done]{display:flex}
+.dl li .ckri{display:grid;justify-items:end}
+.dl li .ckri b{font:600 15px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cktot{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}.cktot b{font:600 22px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.ckbody{flex:1;overflow:auto;padding:18px 22px 22px;display:grid;gap:16px;align-content:start}
+.cktm{font-size:13px;line-height:1.5;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#B99B6B 16%,transparent)}
+.cktm b{display:inline-block;font:600 11px "Inter Tight",sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:999px;background:#B99B6B;color:#fff;margin-right:6px}
+.cktm code{font:600 12.5px Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cksum{display:grid;gap:6px;padding:14px 16px;border-radius:14px;background:var(--sf);font-size:14px;text-align:left;width:100%}
+.cksum div{display:flex;justify-content:space-between;gap:12px}.cksum span{color:var(--mute)}.cksum b{font-weight:500;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+.cksum .t{border-top:1px solid var(--line);padding-top:8px;margin-top:2px}.cksum .t b,.cksum .t span{font-weight:600;color:var(--ink)}
+.ckl{display:grid;gap:6px;font-size:14px;font-weight:500}
+.ckl>input,.ckcard{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;transition:border-color .2s,box-shadow .2s}
+.ckl>input{min-height:50px;padding:0 14px}
+.ckcard{overflow:hidden}
+.ckcard input{display:block;width:100%;border:0;background:transparent;font:16px Inter,sans-serif;color:var(--ink);min-height:50px;padding:0 14px;outline:0;font-variant-numeric:tabular-nums}
+.cknum{position:relative;border-bottom:1px solid var(--line)}.cknum input{padding-right:96px}
+.ckrow{display:grid;grid-template-columns:1fr 1fr}.ckrow input+input{border-left:1px solid var(--line)}
+.ckbr{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:700 11px "Inter Tight",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:3px 7px;border:1px solid var(--line);border-radius:6px}.ckbr:empty{display:none}
+.ckl>input:focus,.ckcard:focus-within{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 12%,transparent)}
+.ckcard input.bad{background:color-mix(in srgb,#C2413A 8%,transparent)}
+.ckerr{color:#C2413A;font-size:13.5px}.ckerr:empty{display:none}
+.ckby{display:flex;justify-content:center;align-items:center;gap:6px}.ckby b{color:var(--ink);font-weight:700;letter-spacing:-.01em}
+#payBtn[aria-busy=true]{pointer-events:none;opacity:.85}
+.ckspin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ckspin .7s linear infinite}@keyframes ckspin{to{transform:rotate(360deg)}}
+.ckdone{padding:36px 22px 22px;align-items:center;text-align:center;gap:14px;overflow:auto}
+.ckdone>p{color:var(--mute);font-size:14px;max-width:34ch}
+.ckok{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--btn);color:var(--btnInk);animation:ckok .5s cubic-bezier(.3,1.6,.5,1)}@keyframes ckok{from{transform:scale(.4);opacity:0}}
+.ckdone .btn{width:100%;margin-top:6px}
 </style>
 <footer><div class="wrap">
   <div class="g">
@@ -502,10 +529,30 @@ footer .bt{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;bo
   </div>
   <div class="bt"><span>© <span id="yr"></span> Precision Arch Labs</span><span>This site is intended for dental professionals.</span></div>
 </div></footer>
-<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Order"><div class="shd" id="shd"></div><aside>
-  <div class="dh"><h3>Order</h3><button id="dClose" aria-label="Close order">×</button></div>
-  <ul class="dl" id="dl"></ul>
-  <div class="df"><button class="btn pri" id="checkout">Checkout</button><p id="dNote">Checkout isn't connected in this preview.</p></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Order"><div class="shd" id="shd"></div><aside id="dAside" data-v="cart">
+  <div class="dh"><button id="dBack" aria-label="Back to order" hidden>←</button><h3 id="dTitle">Order</h3><button id="dClose" aria-label="Close order">×</button></div>
+  <div class="ckv" data-v="cart">
+    <ul class="dl" id="dl"></ul>
+    <div class="df"><div class="cktot"><span>Subtotal</span><b id="dSub">$0</b></div><button class="btn pri" id="checkout">Checkout</button><p id="dNote">Prices are per arch. Shipping is confirmed on your invoice.</p></div>
+  </div>
+  <form class="ckv" data-v="pay" id="payF" novalidate autocomplete="on">
+    <div class="ckbody">
+      <div class="cktm"><b>Test mode</b>Mock Stripe payment: no card is charged. Use <code>4242 4242 4242 4242</code>, any future date and any CVC. <code>4000 0000 0000 0002</code> shows a decline.</div>
+      <div class="cksum" id="pSum"></div>
+      <label class="ckl">Email for receipt<input id="pEm" type="email" autocomplete="email" placeholder="you@lab.com"></label>
+      <div class="ckl" role="group" aria-labelledby="pCardL"><span id="pCardL">Card information</span>
+        <div class="ckcard">
+          <div class="cknum"><input id="pCn" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234" aria-label="Card number" maxlength="23"><span class="ckbr" id="pBr"></span></div>
+          <div class="ckrow"><input id="pEx" inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY" aria-label="Expiry date" maxlength="7"><input id="pCv" inputmode="numeric" autocomplete="cc-csc" placeholder="CVC" aria-label="Security code" maxlength="4"></div>
+        </div>
+      </div>
+      <label class="ckl">Name on card<input id="pNm" autocomplete="cc-name"></label>
+      <label class="ckl">ZIP / postal code<input id="pZp" autocomplete="postal-code" maxlength="10"></label>
+      <p class="ckerr" id="pErr" role="alert"></p>
+    </div>
+    <div class="df"><button class="btn pri" id="payBtn" type="submit">Pay</button><p class="ckby"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Payments by <b>stripe</b> (mock)</p></div>
+  </form>
+  <div class="ckv ckdone" data-v="done" id="pDone"></div>
 </aside></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -744,22 +791,91 @@ const A3D=(()=>{if(!$has('.bstage'))return null;const stage=$('.bstage');
 
 // cart
 const cart=[];
+const PRICE={z:999,b:999,t:1499,u:599}; // USD per arch, as listed on arches.html
+const cartTotal=()=>cart.reduce((a,c)=>a+c.p,0); // cents
+const money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)};
 const drawCart=()=>{const n=cart.reduce((a,c)=>a+c.q,0);$('#cartN').textContent=n;$('#cartN').classList.toggle('on',n>0);
-  $('#dl').innerHTML=cart.length?cart.map((c,i)=>`<li><div>${esc(c.n)}<small>${esc(c.s)}</small></div><button data-i="${i}">Remove</button></li>`).join(''):'<li class="empty">Your order is empty.</li>';
+  $('#dl').innerHTML=cart.length?cart.map((c,i)=>`<li><div>${esc(c.n)}<small>${esc(c.s)}</small></div><div class="ckri"><b>${money(c.p)}</b><button data-i="${i}">Remove</button></div></li>`).join(''):'<li class="empty">Your order is empty.</li>';
+  $('#dSub').textContent=money(cartTotal());
   $$('#dl button').forEach(b=>b.addEventListener('click',()=>{cart.splice(+b.dataset.i,1);drawCart()}))};
 $('#bform').addEventListener('submit',e=>{e.preventDefault();let bad=0;
   [['screw','Select a screw type.'],['tsh','Select a tooth shade.'],['gsh','Select a tissue shade.']].forEach(([id,msg])=>{if(!$('#'+id).value){$(id==='screw'?'#screwBtn':'#'+id).classList.add('bad');$('#e-'+id).textContent=msg;bad++}});
   if(!okFiles().length){$('#drop').classList.add('bad');$('#e-stl').textContent='Add at least one file.';bad++}
   if(bad){$('#e-all').textContent='Complete the required fields marked *.';return}$('#e-all').textContent='';
   const n=B.a==='b'?2:1,v=+$('#tp2').value,rd=$('#rdate').value,dc=$('#dc').value.trim();
-  cart.push({n:`${n} × ${KN[B.k]}`,s:`${svc()==='dm'?'Design plus Milling':'Only Milling'} · ${AN[B.a]} · ${B.i} implants · ${$('#screw').value} · Tooth ${$('#tsh').value} · Tissue ${$('#gsh').value} · Pressure ${(v>0?'+':'')+v.toFixed(2)} mm${rd?' · Return by '+fd(new Date(rd+'T12:00:00Z')):''}${svc()==='dm'&&dc?' · Changes: '+dc:''} · Files: ${okFiles().map(f=>f.file.name).join(', ')}`,q:n});
+  cart.push({n:`${n} × ${KN[B.k]}`,s:`${svc()==='dm'?'Design plus Milling':'Only Milling'} · ${AN[B.a]} · ${B.i} implants · ${$('#screw').value} · Tooth ${$('#tsh').value} · Tissue ${$('#gsh').value} · Pressure ${(v>0?'+':'')+v.toFixed(2)} mm${rd?' · Return by '+fd(new Date(rd+'T12:00:00Z')):''}${svc()==='dm'&&dc?' · Changes: '+dc:''} · Files: ${okFiles().map(f=>f.file.name).join(', ')}`,q:n,p:PRICE[B.k]*n*100});
   const st=$('.bstage');st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash');
   drawCart();toast('Added to order');$('#drawer').classList.add('on');$('#dClose').focus()});
-const close=()=>{$('#drawer').classList.remove('on');$('#cartBtn').focus()};
-$('#cartBtn').addEventListener('click',()=>{$('#drawer').classList.add('on');$('#dClose').focus()});$('#dClose').addEventListener('click',close);$('#shd').addEventListener('click',close);
+const close=()=>{$('#drawer').classList.remove('on');if($('#dAside').dataset.v==='done')view('cart');$('#cartBtn').focus()};
+$('#cartBtn').addEventListener('click',()=>{if($('#dAside').dataset.v==='done')view('cart');$('#drawer').classList.add('on');$('#dClose').focus()});$('#dClose').addEventListener('click',close);$('#shd').addEventListener('click',close);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#drawer').classList.contains('on'))close()});
-$('#checkout').addEventListener('click',()=>{$('#dNote').textContent=cart.length?'Checkout isn\'t connected in this preview — nothing has been ordered.':'Your order is empty.'});
+
+/* Mock Stripe. Same call shape as the real flow, so it can be swapped later:
+   createPaymentIntent() stands in for your server calling stripe.paymentIntents.create(),
+   confirmCardPayment() stands in for Stripe.js stripe.confirmCardPayment().
+   Nothing leaves the page and no card data is kept. */
+const MockStripe=(()=>{
+  const wait=ms=>new Promise(r=>setTimeout(r,ms)),AB='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
+    rid=p=>p+'_'+Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>AB[b%62]).join(''),intents={},
+    FAIL={'4000000000000002':['card_declined','Your card was declined.'],'4000000000009995':['card_declined','Your card has insufficient funds.'],
+      '4000000000000069':['expired_card','Your card has expired.'],'4000000000000127':['incorrect_cvc','Your card\'s security code is incorrect.']};
+  return{
+    async createPaymentIntent({amount,currency='usd',metadata={}}){await wait(300);const id=rid('pi');
+      intents[id]={id,object:'payment_intent',amount,currency,metadata,status:'requires_payment_method',livemode:false,created:Math.floor(Date.now()/1000)};
+      return{client_secret:id+'_secret_'+rid('s').slice(2,26)}},
+    async confirmCardPayment(secret,{payment_method:{card,billing_details}}){await wait(1300);const pi=intents[secret.split('_secret_')[0]];
+      if(!pi)return{error:{type:'invalid_request_error',message:'No such payment intent.'}};
+      const f=FAIL[card.number];if(f)return{error:{type:'card_error',code:f[0],message:f[1]}};
+      pi.status='succeeded';pi.receipt_email=billing_details.email;
+      pi.payment_method={id:rid('pm'),card:{brand:card.brand,last4:card.number.slice(-4),exp_month:card.exp_month,exp_year:card.exp_year},billing_details};
+      return{paymentIntent:{...pi}}}}})();
+
+const digits=s=>s.replace(/\D/g,'');
+const luhn=n=>{let s=0;for(let i=0;i<n.length;i++){let d=+n[n.length-1-i];if(i%2){d*=2;if(d>9)d-=9}s+=d}return s%10===0};
+const brandOf=n=>/^4/.test(n)?'visa':/^(5[1-5]|2[2-7])/.test(n)?'mastercard':/^3[47]/.test(n)?'amex':/^6(011|5)/.test(n)?'discover':'';
+const view=v=>{const a=$('#dAside');a.dataset.v=v;$('#dBack').hidden=v!=='pay';$('#dTitle').textContent={cart:'Order',pay:'Payment',done:'Order placed'}[v]};
+const payBtnIdle=()=>{const b=$('#payBtn');b.removeAttribute('aria-busy');b.textContent='Pay '+money(cartTotal())};
+const sumHTML=rows=>rows.map(([k,v,t])=>`<div${t?' class="t"':''}><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+
+$('#checkout').addEventListener('click',()=>{
+  if(!cart.length){$('#dNote').textContent='Your order is empty.';return}
+  $('#pSum').innerHTML=sumHTML([...cart.map(c=>[c.n,money(c.p)]),['Total due today',money(cartTotal()),1]]);
+  $('#pErr').textContent='';$$('#payF .bad').forEach(x=>x.classList.remove('bad'));payBtnIdle();view('pay');setTimeout(()=>$('#pEm').focus(),30)});
+$('#dBack').addEventListener('click',()=>{view('cart');$('#checkout').focus()});
+
+$('#pCn').addEventListener('input',e=>{const n=digits(e.target.value).slice(0,19),br=brandOf(n);
+  e.target.value=br==='amex'?[n.slice(0,4),n.slice(4,10),n.slice(10,15)].filter(Boolean).join(' '):n.replace(/(.{4})(?=.)/g,'$1 ');
+  $('#pBr').textContent=br;e.target.classList.remove('bad')});
+$('#pEx').addEventListener('input',e=>{let d=digits(e.target.value).slice(0,4);if(d.length===1&&+d>1)d='0'+d;
+  e.target.value=d.length>2?d.slice(0,2)+' / '+d.slice(2):d;e.target.classList.remove('bad')});
+$('#pCv').addEventListener('input',e=>{e.target.value=digits(e.target.value).slice(0,4);e.target.classList.remove('bad')});
+['#pEm','#pNm','#pZp'].forEach(s=>$(s).addEventListener('input',e=>e.target.classList.remove('bad')));
+
+$('#payF').addEventListener('submit',async e=>{e.preventDefault();if($('#payBtn').getAttribute('aria-busy'))return;
+  const num=digits($('#pCn').value),ex=digits($('#pEx').value),cvc=$('#pCv').value,br=brandOf(num),em=$('#pEm').value.trim(),nm=$('#pNm').value.trim(),zp=$('#pZp').value.trim();
+  const mm=+ex.slice(0,2),yy=2000+ +ex.slice(2),now=new Date(),errs=[];
+  const bad=(s,m)=>{$(s).classList.add('bad');errs.push(m)};
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))bad('#pEm','Enter a valid email for the receipt.');
+  if(num.length<13||!luhn(num))bad('#pCn','Your card number is invalid.');
+  if(ex.length!==4||mm<1||mm>12)bad('#pEx','Your card\'s expiry date is incomplete.');
+  else if(yy<now.getFullYear()||(yy===now.getFullYear()&&mm<now.getMonth()+1))bad('#pEx','Your card\'s expiry year is in the past.');
+  if(cvc.length<(br==='amex'?4:3))bad('#pCv','Your card\'s security code is incomplete.');
+  if(!nm)bad('#pNm','Enter the name on the card.');
+  if(zp.length<3)bad('#pZp','Enter your ZIP or postal code.');
+  if(errs.length){$('#pErr').textContent=errs[0];$('#payF .bad')?.focus();return}
+  $('#pErr').textContent='';const b=$('#payBtn');b.setAttribute('aria-busy','true');b.innerHTML='<span class="ckspin" aria-hidden="true"></span>Processing…';
+  const total=cartTotal();
+  const {client_secret}=await MockStripe.createPaymentIntent({amount:total,currency:'usd',metadata:{items:cart.map(c=>c.n).join(' | ')}});
+  const r=await MockStripe.confirmCardPayment(client_secret,{payment_method:{card:{number:num,brand:br||'card',exp_month:mm,exp_year:yy},billing_details:{name:nm,email:em,address:{postal_code:zp}}}});
+  if(r.error){payBtnIdle();$('#pErr').textContent=r.error.message;$('#pCn').classList.add('bad');$('#pCn').focus();return}
+  const pi=r.paymentIntent,c=pi.payment_method.card,ord='PAL-'+pi.id.slice(3,9).toUpperCase();
+  $('#pDone').innerHTML=`<div class="ckok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h3>Payment successful</h3><p>Thanks — order <b>${ord}</b> is in the mill queue. A receipt goes to ${esc(pi.receipt_email)}.</p>
+    <div class="cksum">${sumHTML([['Order',ord],['Card',`${c.brand[0].toUpperCase()+c.brand.slice(1)} •••• ${c.last4}`],['Payment ID',pi.id],['Amount paid',money(pi.amount),1]])}</div>
+    <p>Test mode: no money moved and nothing was sent.</p><button class="btn pri" type="button" id="ckDone">Done</button>`;
+  cart.length=0;drawCart();$('#payF').reset();$$('#payF .bad').forEach(x=>x.classList.remove('bad'));$('#pBr').textContent='';payBtnIdle();
+  view('done');toast('Payment successful');$('#ckDone').addEventListener('click',close);$('#ckDone').focus()});
 drawCart();
 
 // search
