@@ -23,10 +23,11 @@
 const nodemailer = require('nodemailer');
 
 const PRODUCTS = {
-  z: { name: 'Zirconia arch', price: 999 },
-  b: { name: 'Zirconia on Ti-base', price: 999 },
-  t: { name: 'Zirconia on Ti-bar', price: 1499 },
-  u: { name: 'Unfinished zirconia', price: 599 },
+  // title: how the product is written in the customer confirmation
+  z: { name: 'Zirconia arch', title: 'Zirconia Arch', price: 999 },
+  b: { name: 'Zirconia on Ti-base', title: 'Zirconia on Ti-Base', price: 999 },
+  t: { name: 'Zirconia on Ti-bar', title: 'Zirconia on Ti-Bar', price: 1499 },
+  u: { name: 'Unfinished zirconia', title: 'Unfinished Zirconia', price: 599 },
 };
 const SERVICES = { dm: 'Design plus Milling', m: 'Only Milling' };
 const ARCHES = { u: 'Upper', l: 'Lower', b: 'Upper and lower' };
@@ -99,6 +100,10 @@ function money(dollars) {
   return '$' + dollars.toLocaleString('en-US');
 }
 
+function moneyCents(dollars) {
+  return '$' + dollars.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 function readBody(req) {
   const body = req.body;
   if (body && typeof body === 'object' && !Buffer.isBuffer(body)) return Promise.resolve(body);
@@ -132,6 +137,7 @@ function submittedAt() {
   const now = new Date();
   return {
     label: now.toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short', timeZone: 'America/Chicago' }) + ' (Central)',
+    date: now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }),
     iso: now.toISOString(),
   };
 }
@@ -163,7 +169,7 @@ function parseItem(raw, i) {
   const count = raw.a === 'b' ? 2 : 1;
   return {
     item: {
-      product: product.name, count, unit: product.price, total: product.price * count,
+      product: product.name, title: product.title, count, unit: product.price, total: product.price * count,
       service, arch, implants, screw, tooth: raw.tsh, tissue: raw.gsh,
       pressure: (pressure > 0 ? '+' : '') + pressure.toFixed(2) + ' mm',
       returnDate,
@@ -206,7 +212,7 @@ function table(rows) {
   </tr>`).join('')}</table>`;
 }
 
-function shell(title, subtitle, inner) {
+function shell(title, subtitle, inner, footer) {
   return `<!doctype html>
 <html lang="en"><body style="margin:0;padding:28px 12px;background:${C.sf}">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:660px;margin:0 auto;background:#fff;border:1px solid ${C.line};border-radius:16px;overflow:hidden">
@@ -215,6 +221,7 @@ function shell(title, subtitle, inner) {
       <div style="font:13px Arial,sans-serif;color:#C9CCD1;margin-top:4px">${escapeHtml(title)}</div>
     </td></tr>
     <tr><td style="padding:8px 28px 26px">${subtitle}${inner}</td></tr>
+    ${footer ? `<tr><td style="padding:14px 28px;border-top:1px solid ${C.line};background:${C.sf};color:${C.mute};font:12px/1.5 Arial,sans-serif">${footer}</td></tr>` : ''}
   </table>
 </body></html>`;
 }
@@ -302,23 +309,53 @@ function billingText(o) {
   ].join('\n');
 }
 
+// ---- customer confirmation ----
+const LAB_PHONE = '+1 (409) 299-8902';
+const LAB_PHONE_TEL = '+14092998902';
+const LAB_ADDRESS = '1080 W Sam Houston Pkwy N, Ste 105, Houston, TX 77043';
+
+function customerCase(it) {
+  return `${it.count > 1 ? it.count + ' × ' : ''}${it.title} · ${it.arch}`;
+}
+
+function totalLabel(o) {
+  return o.payment ? `Total Paid (${o.payment.card})` : 'Total';
+}
+
 function customerHtml(o) {
-  const first = escapeHtml(o.contact.name.split(' ')[0] || o.contact.name);
-  const summary = o.items.map((it, i) => [`Case ${i + 1}${it.ref ? ' · ' + it.ref : ''}`, `${it.count} × ${it.product} · ${it.arch} · ${money(it.total)}`]);
-  const sub = `<p style="margin:20px 0 10px;color:${C.ink};font:600 16px Arial,sans-serif">Hello ${first},</p>
-    <p style="margin:0 0 6px;color:${C.mute};font:14px/1.6 Arial,sans-serif">Thank you — we have received order <b style="color:${C.ink}">${escapeHtml(o.id)}</b>. Our team will review your Rx and files and contact you if anything needs clarifying.</p>`;
-  return shell('Order received', sub, table([...summary, ['Total', money(o.total)]])
-    + `<p style="margin:18px 0 0;color:${C.mute};font:13px/1.6 Arial,sans-serif">Reply to this email with any questions about your order.</p>`);
+  const p = (text, extra) => `<p style="margin:0 0 6px;color:${C.mute};font:14px/1.6 Arial,sans-serif${extra || ''}">${text}</p>`;
+  const row = (k, v) => `<tr><td style="padding:3px 0;color:${C.mute};font:13px Arial,sans-serif;width:130px">${escapeHtml(k)}</td>
+    <td style="padding:3px 0;color:${C.ink};font:600 14px Arial,sans-serif">${escapeHtml(v)}</td></tr>`;
+  const cases = o.items.map((it, i) => `<tr>
+    <td style="padding:12px 0 10px;border-bottom:1px solid ${C.line};vertical-align:top">
+      <div style="font:12px Arial,sans-serif;color:${C.mute}">Case ${i + 1}${it.ref ? ' · Ref. ' + escapeHtml(it.ref) : ''}</div>
+      <div style="font:14px/1.5 Arial,sans-serif;color:${C.ink};margin-top:2px">${escapeHtml(customerCase(it))}</div>
+    </td>
+    <td style="padding:12px 0 10px;border-bottom:1px solid ${C.line};text-align:right;vertical-align:bottom;font:14px Arial,sans-serif;color:${C.ink};white-space:nowrap">${moneyCents(it.total)}</td>
+  </tr>`).join('');
+  const sub = `<p style="margin:22px 0 12px;color:${C.ink};font:600 16px Arial,sans-serif">Dear ${escapeHtml(o.contact.name)},</p>`
+    + p('Your order has been received and is under review.<br>We will contact you if any clarification is required.');
+  const inner = `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px 0 8px">${row('Order Number', o.id)}${row('Order Date', o.when.date)}</table>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:6px">${cases}
+      <tr><td style="padding:12px 0;font:700 14px Arial,sans-serif;color:${C.ink}">${escapeHtml(totalLabel(o))}</td>
+        <td style="padding:12px 0;text-align:right;font:700 14px Arial,sans-serif;color:${C.ink};white-space:nowrap">${moneyCents(o.total)}</td></tr>
+    </table>`
+    + p(`Questions? Reply to this email or call <a href="tel:${LAB_PHONE_TEL}" style="color:${C.ink}">${LAB_PHONE}</a>.`, ';margin-top:16px')
+    + `<p style="margin:16px 0 0;color:${C.ink};font:600 14px Arial,sans-serif">Precision Arches Lab</p>`;
+  return shell('Order Confirmation', sub, inner, escapeHtml(LAB_ADDRESS));
 }
 
 function customerText(o) {
   return [
-    `Hello ${o.contact.name.split(' ')[0] || o.contact.name},`, '',
-    `Thank you — we have received order ${o.id}. Our team will review your Rx and files and contact you if anything needs clarifying.`, '',
-    ...o.items.map((it, i) => `Case ${i + 1}${it.ref ? ' · ' + it.ref : ''}: ${it.count} × ${it.product} · ${it.arch} · ${money(it.total)}`),
-    `Total: ${money(o.total)}`, '',
-    'Reply to this email with any questions about your order.',
+    `Dear ${o.contact.name},`, '',
+    'Your order has been received and is under review.',
+    'We will contact you if any clarification is required.', '',
+    `Order Number: ${o.id}`, `Order Date: ${o.when.date}`, '',
+    ...o.items.map((it, i) => `Case ${i + 1}${it.ref ? ' · Ref. ' + it.ref : ''}: ${customerCase(it)} — ${moneyCents(it.total)}`),
+    `${totalLabel(o)}: ${moneyCents(o.total)}`, '',
+    `Questions? Reply to this email or call ${LAB_PHONE}.`, '',
     'Precision Arches Lab',
+    LAB_ADDRESS,
   ].join('\n');
 }
 
@@ -367,7 +404,7 @@ module.exports = async function handler(req, res) {
   // with real Stripe, the order is confirmed from the Stripe webhook instead.
   const p = body.payment && typeof body.payment === 'object' ? body.payment : null;
   const payment = p && typeof p.id === 'string' && /^pi_[A-Za-z0-9_]{6,64}$/.test(p.id)
-    ? { id: p.id, label: `${p.test ? 'TEST · ' : ''}${clean(p.brand, 20) || 'Card'} •••• ${clean(p.last4, 4)}` }
+    ? { id: p.id, card: `${clean(p.brand, 20) || 'Card'} •••• ${clean(p.last4, 4)}`, label: `${p.test ? 'TEST · ' : ''}${clean(p.brand, 20) || 'Card'} •••• ${clean(p.last4, 4)}` }
     : null;
 
   const order = {
@@ -441,7 +478,7 @@ module.exports = async function handler(req, res) {
       from: `"Precision Arches Lab" <${user}>`,
       to: contact.email,
       replyTo: user,
-      subject: `We received your order ${order.id} — Precision Arches Lab`,
+      subject: `Order Confirmation – ${order.id}`,
       text: customerText(order),
       html: customerHtml(order),
     });
