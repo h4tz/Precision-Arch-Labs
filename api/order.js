@@ -87,6 +87,12 @@ function validEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
 }
 
+function mailError(err) {
+  if (!err) return 'unknown';
+  const reply = typeof err.response === 'string' ? err.response.replace(/\s+/g, ' ').slice(0, 300) : '';
+  return [err.code, err.responseCode, reply].filter(Boolean).join(' ') || 'unknown';
+}
+
 function money(dollars) {
   return '$' + dollars.toLocaleString('en-US');
 }
@@ -336,9 +342,12 @@ module.exports = async function handler(req, res) {
   };
 
   const dryRun = process.env.SMTP_DRY_RUN === '1';
-  const user = process.env.GMAIL_USER || (dryRun ? 'dry-run@example.com' : '');
-  const pass = process.env.GMAIL_APP_PASSWORD || '';
-  const to = process.env.MAIL_TO || user;
+  // Trim stray spaces/quotes from pasted values. Gmail shows App Passwords as "abcd efgh ijkl mnop";
+  // the spaces are only for display, so they are removed.
+  const unquote = (v) => String(v || '').trim().replace(/^["']|["']$/g, '').trim();
+  const user = unquote(process.env.GMAIL_USER) || (dryRun ? 'dry-run@example.com' : '');
+  const pass = unquote(process.env.GMAIL_APP_PASSWORD).replace(/\s+/g, '');
+  const to = unquote(process.env.MAIL_TO) || user;
 
   if (!dryRun && (!user || !pass)) {
     console.error('[order] email transport is not configured');
@@ -365,7 +374,10 @@ module.exports = async function handler(req, res) {
     });
     if (dryRun) teamPreview = info.message;
   } catch (err) {
-    console.error('[order] team email failed:', (err && (err.code || err.responseCode)) || 'unknown');
+    // Gmail's own reason (no secrets): e.g. "535-5.7.8 Username and Password not accepted" = wrong user/App Password,
+    // "534-5.7.9 Application-specific password required" = the normal Gmail password was used instead of an App Password.
+    console.error('[order] team email failed:', mailError(err),
+      `| user=${user.replace(/^[^@]*/, (m) => m.slice(0, 2) + '…')} passLength=${pass.length} (App Passwords are 16 letters)`);
     return send(res, 502, { ok: false, error: 'We could not send your order. Please try again.' });
   }
 
@@ -381,7 +393,7 @@ module.exports = async function handler(req, res) {
     });
     ackSent = true;
   } catch (err) {
-    console.error('[order] confirmation email failed:', (err && (err.code || err.responseCode)) || 'unknown');
+    console.error('[order] confirmation email failed:', mailError(err));
   }
 
   return send(res, 200, {
