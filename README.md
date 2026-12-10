@@ -34,15 +34,37 @@ python3 -m http.server 8000
 
 then visit http://localhost:8000
 
-## Deploy
+## Deploy (Vercel)
 
-Any static host works (Netlify, Vercel, Cloudflare Pages, GitHub Pages). Point it at this folder; there is nothing to build.
+The site is static, plus two Vercel serverless functions in `api/`:
 
-## Checkout (mock Stripe)
+| File | What it does |
+|---|---|
+| `api/order.js` | Receives the order after checkout, re-checks every field, works out the price on the server and emails the team and the customer through Gmail (Nodemailer). |
+| `api/upload.js` | Lets the browser upload scan files straight to Vercel Blob storage (up to 250 MB each). The order email links to the files. |
 
-In `build.html`, **Add to order** puts the arch in the order drawer with its price (per arch, from `PRICE`: Zirconia arch $999, On Ti-base $999, On Ti-bar $1,499, Unfinished $599; "Upper and lower" counts as two arches). **Checkout** opens a Stripe-style payment step in the drawer, and paying shows an order confirmation and clears the cart.
+Import the GitHub repo into Vercel (no build settings needed), then set these environment variables in **Vercel → Project → Settings → Environment Variables**:
 
-The payment is simulated by `MockStripe` in the page: no network calls, nothing is charged and no card data is kept. Test cards:
+| Variable | Value |
+|---|---|
+| `GMAIL_USER` | Gmail / Google Workspace address the emails are sent from |
+| `GMAIL_APP_PASSWORD` | A Gmail App Password for that account (Google Account → Security → 2-Step Verification → App passwords) |
+| `MAIL_TO` | Who receives orders. Several addresses separated by commas. Use a test inbox for **Preview** and the team inbox for **Production**. |
+| `BLOB_READ_WRITE_TOKEN` | Added automatically when you create a Blob store (Storage → Create → Blob) and connect it to the project |
+
+Redeploy after changing a variable. Every branch gets its own preview link, so `dev` can be tested end to end without touching `main`.
+
+Locally (`python3 -m http.server`) the pages work, but uploads and order emails need the Vercel functions.
+
+## Order flow
+
+1. **Add to order** (`build.html`) uploads the case files to Blob storage, then adds the case with its full Rx and an optional case reference to the order drawer, priced per arch (`PRICE`: Zirconia arch $999, On Ti-base $999, On Ti-bar $1,499, Unfinished $599; "Upper and lower" counts as two arches).
+2. **Checkout** asks for lab and shipping details (remembered on that device for next time) and card details.
+3. **Pay** takes a mock payment, then sends the order to `api/order.js`. The team gets "New order PAL-…" with every case, the lab details and file links; **Reply** goes to the customer. The customer gets a confirmation with the order number. If sending fails, **Send order** retries without paying again.
+
+### Mock payments
+
+The payment is simulated by `MockStripe` in the page: nothing is charged and no card data is kept or sent. Test cards:
 
 | Card | Result |
 |---|---|
@@ -52,10 +74,10 @@ The payment is simulated by `MockStripe` in the page: no network calls, nothing 
 | `4000 0000 0000 0069` | Expired card |
 | `4000 0000 0000 0127` | Incorrect CVC |
 
-Any future expiry date and any CVC work. `MockStripe.createPaymentIntent()` and `MockStripe.confirmCardPayment()` match the shape of the real flow (server creates a PaymentIntent, Stripe.js confirms it), so they can be swapped for real Stripe later.
+Any future expiry date and any CVC work. `MockStripe.createPaymentIntent()` and `MockStripe.confirmCardPayment()` match the shape of the real flow, so they can be swapped for real Stripe later (then the order email should be sent from a Stripe webhook).
 
 ## Not yet connected
 
-- Real payments (see above) and sending the uploaded files with the order
+- Real payments (Stripe)
 - Newsletter sign-up
 - Warranty terms link

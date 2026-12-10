@@ -438,10 +438,11 @@ textarea:focus,.sel select:focus,.sel input:focus{outline:0;border-color:var(--i
         <div class="pres"><div class="pl"><span>Less pressure</span><span>More pressure</span></div>
           <div class="pt"><input type="range" id="tp2" min="-1" max="1" step="0.25" value="0" aria-valuetext="0.00 mm"><div class="ticks" id="ticks"></div><output id="tpv" for="tp2">0.00mm</output></div>
           <div class="pl pe"><span>-1.00mm</span><span>+1.00mm</span></div></div></div>
+      <div class="ctl"><label class="lab" for="cref">Case reference <span>Optional: patient initials or your lab's case number</span></label><div class="sel tx"><input id="cref" maxlength="80" autocomplete="off" placeholder="e.g. JD-1042"></div></div>
       <div class="ctl"><label class="lab" for="stl">Upload files<b class="req">*</b><span id="stlHint"></span></label>
         <label class="drop" id="drop" for="stl"><input type="file" id="stl" multiple>
           <span class="dic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg></span>
-          <span class="dt1"><b>Drop files here</b> or <u>browse</u></span><span class="dt2">Any file type: scans (STL, PLY, OBJ, DCM), photos, PDFs, Rx forms, ZIP archives. STL files are previewed in 3D. Sending files to us isn't connected in this preview.</span></label>
+          <span class="dt1"><b>Drop files here</b> or <u>browse</u></span><span class="dt2">Scans (STL, PLY, OBJ, 3MF, DCM), photos (JPG, PNG, HEIC), PDFs and ZIP archives, up to 250 MB each. STL files are previewed in 3D.</span></label>
         <ul class="files" id="files"></ul><p class="err" id="e-stl"></p></div>
       <div class="sum glass" id="bsum"></div>
       <div class="buyrow"><button class="btn pri" type="submit" id="bAdd">Add to order</button></div>
@@ -523,6 +524,16 @@ footer .bt{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;bo
 .ckdone>p{color:var(--mute);font-size:14px;max-width:34ch}
 .ckok{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--btn);color:var(--btnInk);animation:ckok .5s cubic-bezier(.3,1.6,.5,1)}@keyframes ckok{from{transform:scale(.4);opacity:0}}
 .ckdone .btn{width:100%;margin-top:6px}
+.sel.tx::after{display:none}
+.ckh{font:600 15px "Inter Tight",sans-serif;margin-top:6px;padding-top:16px;border-top:1px solid var(--line)}.ckh:first-of-type{border-top:0;padding-top:0}
+.ckg{display:grid;grid-template-columns:1.4fr .8fr 1fr;gap:10px}.ckg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.ckg{grid-template-columns:1fr 1fr}.ckg .ckl:first-child{grid-column:1/-1}}
+.ckl small{color:var(--mute);font-weight:400}
+.ckl>textarea{width:100%;font:15px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:70px;resize:vertical}
+.ckl>textarea:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 12%,transparent)}
+.hpf{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#bAdd[aria-busy=true]{pointer-events:none;opacity:.9}
+.files li.up .bar{opacity:1;transition:width .2s linear}
 </style>
 <footer><div class="wrap">
   <div class="g">
@@ -544,7 +555,15 @@ footer .bt{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;bo
     <div class="ckbody">
       <div class="cktm"><b>Test mode</b>Mock Stripe payment: no card is charged. Use <code>4242 4242 4242 4242</code>, any future date and any CVC. <code>4000 0000 0000 0002</code> shows a decline.</div>
       <div class="cksum" id="pSum"></div>
-      <label class="ckl">Email for receipt<input id="pEm" type="email" autocomplete="email" placeholder="you@lab.com"></label>
+      <div class="ckh">Lab and shipping</div>
+      <label class="ckl">Lab name<input id="cLab" autocomplete="organization"></label>
+      <div class="ckg2"><label class="ckl">Contact name<input id="cName" autocomplete="name"></label><label class="ckl">Phone<input id="cPh" type="tel" autocomplete="tel"></label></div>
+      <label class="ckl"><span>Email <small>· order confirmation and receipt</small></span><input id="pEm" type="email" autocomplete="email" placeholder="you@lab.com"></label>
+      <label class="ckl">Shipping address<input id="cSt" autocomplete="shipping street-address" placeholder="Street and suite"></label>
+      <div class="ckg"><label class="ckl">City<input id="cCity" autocomplete="shipping address-level2"></label><label class="ckl">State<input id="cState" autocomplete="shipping address-level1" maxlength="60"></label><label class="ckl">ZIP<input id="cZip" autocomplete="shipping postal-code" maxlength="20"></label></div>
+      <label class="ckl"><span>Notes for the lab <small>· optional</small></span><textarea id="cNotes" rows="2" maxlength="2000"></textarea></label>
+      <label class="hpf" aria-hidden="true">Website<input id="cWeb" tabindex="-1" autocomplete="off"></label>
+      <div class="ckh">Payment</div>
       <div class="ckl" role="group" aria-labelledby="pCardL"><span id="pCardL">Card information</span>
         <div class="ckcard">
           <div class="cknum"><input id="pCn" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234" aria-label="Card number" maxlength="23"><span class="ckbr" id="pBr"></span></div>
@@ -552,7 +571,7 @@ footer .bt{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;bo
         </div>
       </div>
       <label class="ckl">Name on card<input id="pNm" autocomplete="cc-name"></label>
-      <label class="ckl">ZIP / postal code<input id="pZp" autocomplete="postal-code" maxlength="10"></label>
+      <label class="ckl">Billing ZIP<input id="pZp" autocomplete="billing postal-code" maxlength="10"></label>
       <p class="ckerr" id="pErr" role="alert"></p>
     </div>
     <div class="df"><button class="btn pri" id="payBtn" type="submit">Pay</button><p class="ckby"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Payments by <b>stripe</b> (mock)</p></div>
@@ -796,6 +815,7 @@ const A3D=(()=>{if(!$has('.bstage'))return null;const stage=$('.bstage');
 
 // cart
 const cart=[];
+let paid=null; // test payment already taken for the current cart (so a failed send can be retried without paying again)
 const PRICE={z:999,b:999,t:1499,u:599}; // USD per arch, as listed on arches.html
 const cartTotal=()=>cart.reduce((a,c)=>a+c.p,0); // cents
 const money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
@@ -803,13 +823,40 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearT
 const drawCart=()=>{const n=cart.reduce((a,c)=>a+c.q,0);$('#cartN').textContent=n;$('#cartN').classList.toggle('on',n>0);
   $('#dl').innerHTML=cart.length?cart.map((c,i)=>`<li><div>${esc(c.n)}<small>${esc(c.s)}</small></div><div class="ckri"><b>${money(c.p)}</b><button data-i="${i}">Remove</button></div></li>`).join(''):'<li class="empty">Your order is empty.</li>';
   $('#dSub').textContent=money(cartTotal());
-  $$('#dl button').forEach(b=>b.addEventListener('click',()=>{cart.splice(+b.dataset.i,1);drawCart()}))};
-$('#bform').addEventListener('submit',e=>{e.preventDefault();let bad=0;
+  $$('#dl button').forEach(b=>b.addEventListener('click',()=>{cart.splice(+b.dataset.i,1);paid=null;drawCart()}))};
+
+/* Scan uploads: files go straight from the browser to Vercel Blob storage (see api/upload.js),
+   and the order email links to them. Each file is uploaded once; its link is reused if the case is added again. */
+const OK_EXT=/\.(stl|ply|obj|3mf|dcm|dicom|zip|pdf|jpe?g|png|heic|webp)$/i,MAX_FILE=250*1024*1024;
+let blobUpload=null;
+const getUpload=async()=>blobUpload||(blobUpload=(await import('https://esm.sh/@vercel/blob@2.9.0/client')).upload);
+const fileBar=(f,frac)=>{const li=$$('#files li')[files.indexOf(f)];if(!li)return;li.classList.add('up');li.querySelector('.bar').style.width=Math.round(frac*100)+'%'};
+const uploadFiles=async(list,onPct)=>{const total=list.reduce((a,f)=>a+f.file.size,0)||1;let done=0;const out=[];
+  for(const f of list){
+    if(!f.url){const up=await getUpload(),safe=f.file.name.replace(/[^\w.\-]+/g,'_').slice(-120);
+      const blob=await up(`cases/${safe}`,f.file,{access:'public',handleUploadUrl:'/api/upload',contentType:'application/octet-stream',multipart:f.file.size>25*1024*1024,
+        onUploadProgress:p=>{fileBar(f,p.loaded/(p.total||f.file.size||1));onPct((done+p.loaded)/total)}});
+      f.url=blob.url}
+    fileBar(f,1);done+=f.file.size;onPct(done/total);out.push({name:f.file.name,size:f.file.size,url:f.url})}
+  return out};
+
+$('#bform').addEventListener('submit',async e=>{e.preventDefault();if($('#bAdd').getAttribute('aria-busy'))return;let bad=0;
   [['screw','Select a screw type.'],['tsh','Select a tooth shade.'],['gsh','Select a tissue shade.']].forEach(([id,msg])=>{if(!$('#'+id).value){$(id==='screw'?'#screwBtn':'#'+id).classList.add('bad');$('#e-'+id).textContent=msg;bad++}});
   if(!okFiles().length){$('#drop').classList.add('bad');$('#e-stl').textContent='Add at least one file.';bad++}
+  else{const wrong=okFiles().find(f=>!OK_EXT.test(f.file.name)),big=okFiles().find(f=>f.file.size>MAX_FILE);
+    if(wrong||big){$('#drop').classList.add('bad');$('#e-stl').textContent=wrong?`${wrong.file.name}: this file type isn't accepted. Use STL, PLY, OBJ, 3MF, DCM, ZIP, PDF or images.`:`${big.file.name} is over 250 MB. Please compress it into a ZIP or split it.`;bad++}}
   if(bad){$('#e-all').textContent='Complete the required fields marked *.';return}$('#e-all').textContent='';
-  const n=B.a==='b'?2:1,v=+$('#tp2').value,rd=$('#rdate').value,dc=$('#dc').value.trim();
-  cart.push({n:`${n} × ${KN[B.k]}`,s:`${svc()==='dm'?'Design plus Milling':'Only Milling'} · ${AN[B.a]} · ${B.i} implants · ${$('#screw').value} · Tooth ${$('#tsh').value} · Tissue ${$('#gsh').value} · Pressure ${(v>0?'+':'')+v.toFixed(2)} mm${rd?' · Return by '+fd(new Date(rd+'T12:00:00Z')):''}${svc()==='dm'&&dc?' · Changes: '+dc:''} · Files: ${okFiles().map(f=>f.file.name).join(', ')}`,q:n,p:PRICE[B.k]*n*100});
+  const btn=$('#bAdd'),label=btn.textContent;btn.setAttribute('aria-busy','true');btn.textContent='Uploading files…';
+  let up;
+  try{up=await uploadFiles(okFiles(),p=>btn.textContent=`Uploading files… ${Math.min(99,Math.round(p*100))}%`)}
+  catch(err){btn.removeAttribute('aria-busy');btn.textContent=label;$$('#files li.up').forEach(li=>li.classList.remove('up'));
+    const local=/^(localhost|127\.)/.test(location.hostname)||location.protocol==='file:';
+    $('#e-all').textContent=local?'File upload only works on the Vercel site (it needs /api/upload). Open the Vercel preview link to test it.':`Your files couldn't be uploaded: ${(err&&err.message)||'network error'}. Please try again.`;return}
+  btn.removeAttribute('aria-busy');btn.textContent=label;
+  const n=B.a==='b'?2:1,v=+$('#tp2').value,rd=$('#rdate').value,dc=$('#dc').value.trim(),ref=$('#cref').value.trim();
+  cart.push({n:`${n} × ${KN[B.k]}`,s:`${ref?'Ref '+ref+' · ':''}${svc()==='dm'?'Design plus Milling':'Only Milling'} · ${AN[B.a]} · ${B.i} implants · ${$('#screw').value} · Tooth ${$('#tsh').value} · Tissue ${$('#gsh').value} · Pressure ${(v>0?'+':'')+v.toFixed(2)} mm${rd?' · Return by '+fd(new Date(rd+'T12:00:00Z')):''}${svc()==='dm'&&dc?' · Changes: '+dc:''} · Files: ${up.map(f=>f.name).join(', ')}`,q:n,p:PRICE[B.k]*n*100,
+    d:{k:B.k,svc:svc(),a:B.a,i:B.i,screw:$('#screw').value,tsh:$('#tsh').value,gsh:$('#gsh').value,pressure:v,rdate:rd,dc,ref,files:up}});
+  paid=null;
   const st=$('.bstage');st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash');
   drawCart();toast('Added to order');$('#drawer').classList.add('on');$('#dClose').focus()});
 const close=()=>{$('#drawer').classList.remove('on');if($('#dAside').dataset.v==='done')view('cart');$('#cartBtn').focus()};
@@ -840,13 +887,16 @@ const digits=s=>s.replace(/\D/g,'');
 const luhn=n=>{let s=0;for(let i=0;i<n.length;i++){let d=+n[n.length-1-i];if(i%2){d*=2;if(d>9)d-=9}s+=d}return s%10===0};
 const brandOf=n=>/^4/.test(n)?'visa':/^(5[1-5]|2[2-7])/.test(n)?'mastercard':/^3[47]/.test(n)?'amex':/^6(011|5)/.test(n)?'discover':'';
 const view=v=>{const a=$('#dAside');a.dataset.v=v;$('#dBack').hidden=v!=='pay';$('#dTitle').textContent={cart:'Order',pay:'Payment',done:'Order placed'}[v]};
-const payBtnIdle=()=>{const b=$('#payBtn');b.removeAttribute('aria-busy');b.textContent='Pay '+money(cartTotal())};
+const payBtnIdle=()=>{const b=$('#payBtn');b.removeAttribute('aria-busy');b.textContent=paid?'Send order':'Pay '+money(cartTotal())};
+// lab and shipping details are remembered on this device for the next order (never card details)
+const LAB=[['lab','#cLab'],['name','#cName'],['phone','#cPh'],['email','#pEm'],['street','#cSt'],['city','#cCity'],['state','#cState'],['zip','#cZip']];
+try{const s=JSON.parse(localStorage.getItem('pal.lab')||'{}');LAB.forEach(([k,id])=>{if(typeof s[k]==='string')$(id).value=s[k]})}catch{}
 const sumHTML=rows=>rows.map(([k,v,t])=>`<div${t?' class="t"':''}><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
 
 $('#checkout').addEventListener('click',()=>{
   if(!cart.length){$('#dNote').textContent='Your order is empty.';return}
   $('#pSum').innerHTML=sumHTML([...cart.map(c=>[c.n,money(c.p)]),['Total due today',money(cartTotal()),1]]);
-  $('#pErr').textContent='';$$('#payF .bad').forEach(x=>x.classList.remove('bad'));payBtnIdle();view('pay');setTimeout(()=>$('#pEm').focus(),30)});
+  $('#pErr').textContent='';$$('#payF .bad').forEach(x=>x.classList.remove('bad'));payBtnIdle();view('pay');setTimeout(()=>(LAB.map(x=>$(x[1])).find(el=>!el.value)||$('#pCn')).focus(),30)});
 $('#dBack').addEventListener('click',()=>{view('cart');$('#checkout').focus()});
 
 $('#pCn').addEventListener('input',e=>{const n=digits(e.target.value).slice(0,19),br=brandOf(n);
@@ -855,32 +905,48 @@ $('#pCn').addEventListener('input',e=>{const n=digits(e.target.value).slice(0,19
 $('#pEx').addEventListener('input',e=>{let d=digits(e.target.value).slice(0,4);if(d.length===1&&+d>1)d='0'+d;
   e.target.value=d.length>2?d.slice(0,2)+' / '+d.slice(2):d;e.target.classList.remove('bad')});
 $('#pCv').addEventListener('input',e=>{e.target.value=digits(e.target.value).slice(0,4);e.target.classList.remove('bad')});
-['#pEm','#pNm','#pZp'].forEach(s=>$(s).addEventListener('input',e=>e.target.classList.remove('bad')));
+['#pNm','#pZp',...LAB.map(x=>x[1])].forEach(s=>$(s).addEventListener('input',e=>e.target.classList.remove('bad')));
 
 $('#payF').addEventListener('submit',async e=>{e.preventDefault();if($('#payBtn').getAttribute('aria-busy'))return;
   const num=digits($('#pCn').value),ex=digits($('#pEx').value),cvc=$('#pCv').value,br=brandOf(num),em=$('#pEm').value.trim(),nm=$('#pNm').value.trim(),zp=$('#pZp').value.trim();
   const mm=+ex.slice(0,2),yy=2000+ +ex.slice(2),now=new Date(),errs=[];
   const bad=(s,m)=>{$(s).classList.add('bad');errs.push(m)};
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))bad('#pEm','Enter a valid email for the receipt.');
-  if(num.length<13||!luhn(num))bad('#pCn','Your card number is invalid.');
-  if(ex.length!==4||mm<1||mm>12)bad('#pEx','Your card\'s expiry date is incomplete.');
-  else if(yy<now.getFullYear()||(yy===now.getFullYear()&&mm<now.getMonth()+1))bad('#pEx','Your card\'s expiry year is in the past.');
-  if(cvc.length<(br==='amex'?4:3))bad('#pCv','Your card\'s security code is incomplete.');
-  if(!nm)bad('#pNm','Enter the name on the card.');
-  if(zp.length<3)bad('#pZp','Enter your ZIP or postal code.');
+  const contact=Object.fromEntries(LAB.map(([k,id])=>[k,$(id).value.trim()]));contact.notes=$('#cNotes').value.trim();
+  [['lab','Enter your lab name.'],['name','Enter a contact name.'],['phone','Enter a phone number.']].forEach(([k,m])=>{if(!contact[k])bad(LAB.find(x=>x[0]===k)[1],m)});
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))bad('#pEm','Enter a valid email for the order confirmation.');
+  [['street','Enter the shipping address.'],['city','Enter the city.'],['state','Enter the state.'],['zip','Enter the ZIP code.']].forEach(([k,m])=>{if(!contact[k])bad(LAB.find(x=>x[0]===k)[1],m)});
+  if(!paid){
+    if(num.length<13||!luhn(num))bad('#pCn','Your card number is invalid.');
+    if(ex.length!==4||mm<1||mm>12)bad('#pEx','Your card\'s expiry date is incomplete.');
+    else if(yy<now.getFullYear()||(yy===now.getFullYear()&&mm<now.getMonth()+1))bad('#pEx','Your card\'s expiry year is in the past.');
+    if(cvc.length<(br==='amex'?4:3))bad('#pCv','Your card\'s security code is incomplete.');
+    if(!nm)bad('#pNm','Enter the name on the card.');
+    if(zp.length<3)bad('#pZp','Enter your billing ZIP.')}
   if(errs.length){$('#pErr').textContent=errs[0];$('#payF .bad')?.focus();return}
-  $('#pErr').textContent='';const b=$('#payBtn');b.setAttribute('aria-busy','true');b.innerHTML='<span class="ckspin" aria-hidden="true"></span>Processing…';
-  const total=cartTotal();
-  const {client_secret}=await MockStripe.createPaymentIntent({amount:total,currency:'usd',metadata:{items:cart.map(c=>c.n).join(' | ')}});
-  const r=await MockStripe.confirmCardPayment(client_secret,{payment_method:{card:{number:num,brand:br||'card',exp_month:mm,exp_year:yy},billing_details:{name:nm,email:em,address:{postal_code:zp}}}});
-  if(r.error){payBtnIdle();$('#pErr').textContent=r.error.message;$('#pCn').classList.add('bad');$('#pCn').focus();return}
-  const pi=r.paymentIntent,c=pi.payment_method.card,ord='PAL-'+pi.id.slice(3,9).toUpperCase();
+  $('#pErr').textContent='';const b=$('#payBtn');b.setAttribute('aria-busy','true');
+  if(!paid){
+    b.innerHTML='<span class="ckspin" aria-hidden="true"></span>Processing payment…';
+    const {client_secret}=await MockStripe.createPaymentIntent({amount:cartTotal(),currency:'usd',metadata:{items:cart.map(c=>c.n).join(' | ')}});
+    const r=await MockStripe.confirmCardPayment(client_secret,{payment_method:{card:{number:num,brand:br||'card',exp_month:mm,exp_year:yy},billing_details:{name:nm,email:em,address:{postal_code:zp}}}});
+    if(r.error){payBtnIdle();$('#pErr').textContent=r.error.message;$('#pCn').classList.add('bad');$('#pCn').focus();return}
+    paid=r.paymentIntent}
+  b.innerHTML='<span class="ckspin" aria-hidden="true"></span>Sending order…';
+  const pi=paid,c=pi.payment_method.card;
+  let j;
+  try{const res=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      contact,items:cart.map(x=>x.d),payment:{id:pi.id,brand:c.brand[0].toUpperCase()+c.brand.slice(1),last4:c.last4,test:!pi.livemode},website:$('#cWeb').value})});
+    j=await res.json().catch(()=>({ok:false,error:`The server replied ${res.status}.`}))}
+  catch{j={ok:false,error:'Network error.'}}
+  if(!j.ok){payBtnIdle();$('#pErr').textContent=`Your test payment went through, but the order wasn't sent: ${j.error||'unknown error'} Press "Send order" to try again.`;return}
+  try{localStorage.setItem('pal.lab',JSON.stringify(Object.fromEntries(LAB.map(([k])=>[k,contact[k]]))))}catch{}
+  const ord=j.order;
   $('#pDone').innerHTML=`<div class="ckok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-    <h3>Payment successful</h3><p>Thanks — order <b>${ord}</b> is in the mill queue. A receipt goes to ${esc(pi.receipt_email)}.</p>
+    <h3>Order received</h3><p>Thanks — order <b>${esc(ord)}</b> has been sent to our team.${j.ackSent?` A confirmation is on its way to ${esc(contact.email)}.`:''}</p>
     <div class="cksum">${sumHTML([['Order',ord],['Card',`${c.brand[0].toUpperCase()+c.brand.slice(1)} •••• ${c.last4}`],['Payment ID',pi.id],['Amount paid',money(pi.amount),1]])}</div>
-    <p>Test mode: no money moved and nothing was sent.</p><button class="btn pri" type="button" id="ckDone">Done</button>`;
-  cart.length=0;drawCart();$('#payF').reset();$$('#payF .bad').forEach(x=>x.classList.remove('bad'));$('#pBr').textContent='';payBtnIdle();
-  view('done');toast('Payment successful');$('#ckDone').addEventListener('click',close);$('#ckDone').focus()});
+    <p>Test mode: no money moved.${j.dryRun?' Email dry run: nothing was sent.':''}</p><button class="btn pri" type="button" id="ckDone">Done</button>`;
+  cart.length=0;paid=null;drawCart();
+  ['#pCn','#pEx','#pCv','#pNm','#pZp','#cNotes'].forEach(s=>$(s).value='');$$('#payF .bad').forEach(x=>x.classList.remove('bad'));$('#pBr').textContent='';payBtnIdle();
+  view('done');toast('Order sent');$('#ckDone').addEventListener('click',close);$('#ckDone').focus()});
 drawCart();
 
 // search
