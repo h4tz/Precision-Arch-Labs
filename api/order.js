@@ -6,13 +6,15 @@
  *
  * Receives the order from build.html after checkout, re-checks every field, works out the
  * price on the server, then emails:
- *   1. the team (MAIL_TO) — full Rx for every case, lab details and download links for the files
- *   2. the customer — a confirmation with their order number
+ *   1. milling (MAIL_TO_MILLING) — the Rx for every case, lab and ship-to details, links to the scan files (no prices)
+ *   2. billing (MAIL_TO_BILLING) — invoice details: bill-to, line items, total and payment (no files)
+ *   3. the customer — a confirmation with their order number
  *
  * Environment variables (Vercel → Project → Settings → Environment Variables):
- *   GMAIL_USER          Gmail / Google Workspace address the emails are sent from
+ *   GMAIL_USER          Gmail / Google Workspace address the emails are sent from (info@precisionarcheslab.com)
  *   GMAIL_APP_PASSWORD  Gmail App Password for that account (never commit this)
- *   MAIL_TO             who receives orders; several addresses separated by commas (defaults to GMAIL_USER)
+ *   MAIL_TO_MILLING     optional; who gets the Rx (default milling@precisionarcheslab.com). Several: comma-separated
+ *   MAIL_TO_BILLING     optional; who gets the invoice details (default billing@precisionarcheslab.com)
  *
  * Optional (local testing only — never set in production):
  *   SMTP_DRY_RUN=1      builds the emails but does not send them (Nodemailer jsonTransport)
@@ -178,7 +180,7 @@ function formatDate(iso) {
   return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
 
-function caseRows(it) {
+function caseRows(it, withPrice) {
   return [
     ['Product', `${it.count} × ${it.product}`],
     ['Service', it.service],
@@ -190,7 +192,7 @@ function caseRows(it) {
     ['Tissue pressure', it.pressure],
     ['Return by', formatDate(it.returnDate)],
     ...(it.changes ? [['Design changes', it.changes]] : []),
-    ['Price', `${money(it.total)} (${money(it.unit)} × ${it.count})`],
+    ...(withPrice ? [['Price', `${money(it.total)} (${money(it.unit)} × ${it.count})`]] : []),
   ];
 }
 
@@ -228,40 +230,76 @@ function filesHtml(files) {
   </div>`;
 }
 
-function teamHtml(o) {
-  const lab = [
+function labRows(o) {
+  return [
     ['Lab', o.contact.lab], ['Contact', o.contact.name], ['Email', o.contact.email], ['Phone', o.contact.phone],
     ['Ship to', `${o.contact.street}\n${o.contact.city}, ${o.contact.state} ${o.contact.zip}`],
     ...(o.contact.notes ? [['Notes', o.contact.notes]] : []),
   ];
-  const pay = [
-    ['Total', money(o.total)],
-    ['Payment', o.payment ? `${o.payment.label} · ${o.payment.id}` : 'Not paid'],
-  ];
-  const cases = o.items.map((it, i) =>
-    h(`Case ${i + 1}${it.ref ? ` <span style="font-weight:400;color:${C.mute}">· Ref ${escapeHtml(it.ref)}</span>` : ''}`) + table(caseRows(it)) + filesHtml(it.files)
-  ).join('');
-  const sub = `<div style="margin:18px 0 0;font:700 22px Arial,sans-serif;color:${C.ink}">${escapeHtml(o.id)}</div>
-    <div style="font:13px Arial,sans-serif;color:${C.mute};margin-top:2px">${o.items.length} case${o.items.length === 1 ? '' : 's'} · ${money(o.total)} · ${escapeHtml(o.when.label)}</div>`;
-  return shell('New order', sub, h('Lab') + table(lab) + cases + h('Payment') + table(pay)
-    + `<p style="margin:18px 0 0;color:${C.mute};font:12px/1.5 Arial,sans-serif">Reply to this email to contact ${escapeHtml(o.contact.name)} directly.</p>`);
 }
 
-function teamText(o) {
+function caseTitle(it, i) {
+  return `Case ${i + 1}${it.ref ? ` <span style="font-weight:400;color:${C.mute}">· Ref ${escapeHtml(it.ref)}</span>` : ''}`;
+}
+
+function heading(o, line) {
+  return `<div style="margin:18px 0 0;font:700 22px Arial,sans-serif;color:${C.ink}">${escapeHtml(o.id)}</div>
+    <div style="font:13px Arial,sans-serif;color:${C.mute};margin-top:2px">${escapeHtml(line)}</div>`;
+}
+
+function replyNote(o) {
+  return `<p style="margin:18px 0 0;color:${C.mute};font:12px/1.5 Arial,sans-serif">Reply to this email to contact ${escapeHtml(o.contact.name)} directly.</p>`;
+}
+
+function paymentLabel(o) {
+  return o.payment ? `${o.payment.label} · ${o.payment.id}` : 'Not paid';
+}
+
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+// ---- milling: the Rx and files ----
+function millingHtml(o) {
+  const cases = o.items.map((it, i) => h(caseTitle(it, i)) + table(caseRows(it, false)) + filesHtml(it.files)).join('');
+  return shell('New Rx · milling', heading(o, `${plural(o.items.length, 'case')} · ${o.when.label}`),
+    h('Lab') + table(labRows(o)) + cases + replyNote(o));
+}
+
+function millingText(o) {
   const lines = [
-    `New order ${o.id} — Precision Arches Lab`, `Submitted: ${o.when.label}`, '',
-    'LAB', `Lab: ${o.contact.lab}`, `Contact: ${o.contact.name}`, `Email: ${o.contact.email}`, `Phone: ${o.contact.phone}`,
-    `Ship to: ${o.contact.street}, ${o.contact.city}, ${o.contact.state} ${o.contact.zip}`,
+    `New Rx ${o.id} — Precision Arches Lab`, `Submitted: ${o.when.label}`, '',
+    'LAB', ...labRows(o).map(([k, v]) => `${k}: ${v.replace(/\n/g, ', ')}`),
   ];
-  if (o.contact.notes) lines.push(`Notes: ${o.contact.notes}`);
   o.items.forEach((it, i) => {
     lines.push('', `CASE ${i + 1}${it.ref ? ' · Ref ' + it.ref : ''}`);
-    caseRows(it).forEach(([k, v]) => lines.push(`${k}: ${v}`));
+    caseRows(it, false).forEach(([k, v]) => lines.push(`${k}: ${v}`));
     lines.push('Files:');
     it.files.forEach((f) => lines.push(`  ${f.name} ${prettySize(f.size)}  ${f.url}`));
   });
-  lines.push('', `Total: ${money(o.total)}`, `Payment: ${o.payment ? o.payment.label + ' · ' + o.payment.id : 'Not paid'}`);
   return lines.join('\n');
+}
+
+// ---- billing: invoice details ----
+function lineItems(o) {
+  return o.items.map((it, i) => [
+    `Case ${i + 1}${it.ref ? ' · Ref ' + it.ref : ''}`,
+    `${it.count} × ${it.product} (${it.service}, ${it.arch}, ${it.implants} implants)\n${money(it.unit)} × ${it.count} = ${money(it.total)}`,
+  ]);
+}
+
+function billingHtml(o) {
+  const totals = [['Total', money(o.total)], ['Payment', paymentLabel(o)], ['Date', o.when.label]];
+  return shell('New order · billing', heading(o, `${plural(o.items.length, 'case')} · ${money(o.total)} · ${o.when.label}`),
+    h('Bill to') + table(labRows(o).filter(([k]) => k !== 'Notes')) + h('Line items') + table(lineItems(o)) + h('Totals') + table(totals)
+    + `<p style="margin:18px 0 0;color:${C.mute};font:12px/1.5 Arial,sans-serif">The Rx and scan files for this order were sent to milling.</p>` + replyNote(o));
+}
+
+function billingText(o) {
+  return [
+    `New order ${o.id} — billing`, `Submitted: ${o.when.label}`, '',
+    'BILL TO', ...labRows(o).filter(([k]) => k !== 'Notes').map(([k, v]) => `${k}: ${v.replace(/\n/g, ', ')}`), '',
+    'LINE ITEMS', ...lineItems(o).map(([k, v]) => `${k}: ${v.replace(/\n/g, ' — ')}`), '',
+    `Total: ${money(o.total)}`, `Payment: ${paymentLabel(o)}`,
+  ].join('\n');
 }
 
 function customerHtml(o) {
@@ -347,7 +385,8 @@ module.exports = async function handler(req, res) {
   const unquote = (v) => String(v || '').trim().replace(/^["']|["']$/g, '').trim();
   const user = unquote(process.env.GMAIL_USER) || (dryRun ? 'dry-run@example.com' : '');
   const pass = unquote(process.env.GMAIL_APP_PASSWORD).replace(/\s+/g, '');
-  const to = unquote(process.env.MAIL_TO) || user;
+  const millingTo = unquote(process.env.MAIL_TO_MILLING) || 'milling@precisionarcheslab.com';
+  const billingTo = unquote(process.env.MAIL_TO_BILLING) || 'billing@precisionarcheslab.com';
 
   if (!dryRun && (!user || !pass)) {
     console.error('[order] email transport is not configured');
@@ -362,23 +401,38 @@ module.exports = async function handler(req, res) {
     });
 
   const subjectCases = items.map((it) => `${it.count}× ${it.product}`).join(', ');
-  let teamPreview = null;
+  const replyTo = `"${contact.name.replace(/"/g, '')}" <${contact.email}>`;
+  const who = `| user=${user.replace(/^[^@]*/, (m) => m.slice(0, 2) + '…')} passLength=${pass.length} (App Passwords are 16 letters)`;
+
+  // 1. Milling gets the Rx. Without it nothing can be made, so the order fails if this email fails.
+  let preview = null;
   try {
     const info = await transporter.sendMail({
-      from: `"PAL Orders" <${user}>`,
-      to,
-      replyTo: `"${contact.name.replace(/"/g, '')}" <${contact.email}>`,
-      subject: `New order ${order.id} — ${contact.lab} — ${subjectCases}`,
-      text: teamText(order),
-      html: teamHtml(order),
+      from: `"PAL Orders" <${user}>`, to: millingTo, replyTo,
+      subject: `New Rx ${order.id} — ${contact.lab} — ${subjectCases}`,
+      text: millingText(order), html: millingHtml(order),
     });
-    if (dryRun) teamPreview = info.message;
+    if (dryRun) preview = { milling: info.message };
   } catch (err) {
     // Gmail's own reason (no secrets): e.g. "535-5.7.8 Username and Password not accepted" = wrong user/App Password,
     // "534-5.7.9 Application-specific password required" = the normal Gmail password was used instead of an App Password.
-    console.error('[order] team email failed:', mailError(err),
-      `| user=${user.replace(/^[^@]*/, (m) => m.slice(0, 2) + '…')} passLength=${pass.length} (App Passwords are 16 letters)`);
+    console.error('[order] milling email failed:', mailError(err), who);
     return send(res, 502, { ok: false, error: 'We could not send your order. Please try again.' });
+  }
+
+  // 2. Billing gets the invoice details. The Rx is already with milling, so a failure here is only logged
+  //    (retrying the whole order would send milling a duplicate).
+  let billingSent = false;
+  try {
+    const info = await transporter.sendMail({
+      from: `"PAL Orders" <${user}>`, to: billingTo, replyTo,
+      subject: `Invoice ${order.id} — ${contact.lab} — ${money(order.total)}`,
+      text: billingText(order), html: billingHtml(order),
+    });
+    billingSent = true;
+    if (dryRun) preview.billing = info.message;
+  } catch (err) {
+    console.error(`[order] billing email failed for ${order.id} (${money(order.total)}, ${contact.lab}):`, mailError(err), who);
   }
 
   let ackSent = false;
@@ -386,7 +440,7 @@ module.exports = async function handler(req, res) {
     await transporter.sendMail({
       from: `"Precision Arches Lab" <${user}>`,
       to: contact.email,
-      replyTo: to,
+      replyTo: user,
       subject: `We received your order ${order.id} — Precision Arches Lab`,
       text: customerText(order),
       html: customerHtml(order),
@@ -397,7 +451,7 @@ module.exports = async function handler(req, res) {
   }
 
   return send(res, 200, {
-    ok: true, order: order.id, total: order.total, ackSent,
-    ...(dryRun ? { dryRun: true, preview: teamPreview } : {}),
+    ok: true, order: order.id, total: order.total, ackSent, billingSent,
+    ...(dryRun ? { dryRun: true, preview } : {}),
   });
 };

@@ -40,16 +40,17 @@ The site is static, plus two Vercel serverless functions in `api/`:
 
 | File | What it does |
 |---|---|
-| `api/order.js` | Receives the order after checkout, re-checks every field, works out the price on the server and emails the team and the customer through Gmail (Nodemailer). |
+| `api/order.js` | Receives the order after checkout, re-checks every field, works out the price on the server and emails milling (Rx and files), billing (invoice details) and the customer through Gmail (Nodemailer). |
 | `api/upload.js` | Lets the browser upload scan files straight to Vercel Blob storage (up to 250 MB each). The order email links to the files. |
 
 Import the GitHub repo into Vercel (no build settings needed), then set these environment variables in **Vercel → Project → Settings → Environment Variables**:
 
 | Variable | Value |
 |---|---|
-| `GMAIL_USER` | Gmail / Google Workspace address the emails are sent from |
+| `GMAIL_USER` | Address the emails are sent from: `info@precisionarcheslab.com` |
 | `GMAIL_APP_PASSWORD` | A Gmail App Password for that account (Google Account → Security → 2-Step Verification → App passwords) |
-| `MAIL_TO` | Who receives orders. Several addresses separated by commas. Use a test inbox for **Preview** and the team inbox for **Production**. |
+| `MAIL_TO_MILLING` | Optional. Who gets the Rx and scan files (no prices). Default `milling@precisionarcheslab.com`. Several addresses: comma-separated. |
+| `MAIL_TO_BILLING` | Optional. Who gets the invoice details (line items, total, payment; no files). Default `billing@precisionarcheslab.com`. |
 | `BLOB_READ_WRITE_TOKEN` | Added automatically when you create a Blob store (Storage → Create → Blob) and connect it to the project |
 
 Redeploy after changing a variable. Every branch gets its own preview link, so `dev` can be tested end to end without touching `main`.
@@ -60,7 +61,7 @@ Locally (`python3 -m http.server`) the pages work, but uploads and order emails 
 
 1. **Add to order** (`build.html`) uploads the case files to Blob storage, then adds the case with its full Rx and an optional case reference to the order drawer, priced per arch (`PRICE`: Zirconia arch $999, On Ti-base $999, On Ti-bar $1,499, Unfinished $599; "Upper and lower" counts as two arches).
 2. **Checkout** asks for lab and shipping details (remembered on that device for next time) and card details.
-3. **Pay** takes a mock payment, then sends the order to `api/order.js`. The team gets "New order PAL-…" with every case, the lab details and file links; **Reply** goes to the customer. The customer gets a confirmation with the order number. If sending fails, **Send order** retries without paying again.
+3. **Pay** takes a mock payment, then sends the order to `api/order.js`. Milling gets "New Rx PAL-…" with every case, the lab details and file links; billing gets "Invoice PAL-…" with the line items, total and payment. **Reply** on either goes to the customer. The customer gets a confirmation with the order number. If sending fails, **Send order** retries without paying again.
 
 ### Mock payments
 
