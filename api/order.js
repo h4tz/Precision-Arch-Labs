@@ -310,8 +310,8 @@ function billingText(o) {
 }
 
 // ---- customer confirmation ----
-const LAB_PHONE = '+1 (409) 299-8902';
-const LAB_PHONE_TEL = '+14092998902';
+const LAB_PHONE = '+1 (409) 305-8553';
+const LAB_PHONE_TEL = '+14093058553';
 const LAB_ADDRESS = '1080 W Sam Houston Pkwy N, Ste 105, Houston, TX 77043';
 
 function customerCase(it) {
