@@ -6,7 +6,7 @@
  *
  * Receives the order from build.html after checkout, re-checks every field, works out the
  * price on the server, then emails:
- *   1. milling (MAIL_TO_MILLING) — the Rx for every case, lab and ship-to details, links to the scan files (no prices)
+ *   1. milling (MAIL_TO_MILLING) — the Rx for every case, customer and ship-to details, links to the scan files (no prices)
  *   2. billing (MAIL_TO_BILLING) — invoice details: bill-to, line items, total and payment (no files)
  *   3. the customer — a confirmation with their order number
  *
@@ -239,7 +239,7 @@ function filesHtml(files) {
 
 function labRows(o) {
   return [
-    ['Lab', o.contact.lab], ['Contact', o.contact.name], ['Email', o.contact.email], ['Phone', o.contact.phone],
+    ['Business', o.contact.lab || 'Individual'], ['Contact', o.contact.name], ['Email', o.contact.email], ['Phone', o.contact.phone],
     ['Ship to', `${o.contact.street}\n${o.contact.city}, ${o.contact.state} ${o.contact.zip}`],
     ...(o.contact.notes ? [['Notes', o.contact.notes]] : []),
   ];
@@ -268,13 +268,13 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 function millingHtml(o) {
   const cases = o.items.map((it, i) => h(caseTitle(it, i)) + table(caseRows(it, false)) + filesHtml(it.files)).join('');
   return shell('New Rx · milling', heading(o, `${plural(o.items.length, 'case')} · ${o.when.label}`),
-    h('Lab') + table(labRows(o)) + cases + replyNote(o));
+    h('Customer') + table(labRows(o)) + cases + replyNote(o));
 }
 
 function millingText(o) {
   const lines = [
     `New Rx ${o.id} — Precision Arches Lab`, `Submitted: ${o.when.label}`, '',
-    'LAB', ...labRows(o).map(([k, v]) => `${k}: ${v.replace(/\n/g, ', ')}`),
+    'CUSTOMER', ...labRows(o).map(([k, v]) => `${k}: ${v.replace(/\n/g, ', ')}`),
   ];
   o.items.forEach((it, i) => {
     lines.push('', `CASE ${i + 1}${it.ref ? ' · Ref ' + it.ref : ''}`);
@@ -385,8 +385,8 @@ module.exports = async function handler(req, res) {
     zip: clean(c.zip, LIMITS.zip),
     notes: clean(c.notes, LIMITS.notes, true),
   };
-  if (['lab', 'name', 'email', 'phone', 'street', 'city', 'state', 'zip'].some((k) => !contact[k])) {
-    return send(res, 400, { ok: false, error: 'Please complete all lab and shipping details.' });
+  if (['name', 'email', 'phone', 'street', 'city', 'state', 'zip'].some((k) => !contact[k])) {
+    return send(res, 400, { ok: false, error: 'Please complete all contact and shipping details.' });
   }
   if (!validEmail(contact.email)) return send(res, 400, { ok: false, error: 'Please enter a valid email address.' });
 
@@ -437,6 +437,7 @@ module.exports = async function handler(req, res) {
       connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000,
     });
 
+  const who0 = contact.lab || contact.name; // business name, or the person's name for individuals
   const subjectCases = items.map((it) => `${it.count}× ${it.product}`).join(', ');
   const replyTo = `"${contact.name.replace(/"/g, '')}" <${contact.email}>`;
   const who = `| user=${user.replace(/^[^@]*/, (m) => m.slice(0, 2) + '…')} passLength=${pass.length} (App Passwords are 16 letters)`;
@@ -446,7 +447,7 @@ module.exports = async function handler(req, res) {
   try {
     const info = await transporter.sendMail({
       from: `"PAL Orders" <${user}>`, to: millingTo, replyTo,
-      subject: `New Rx ${order.id} — ${contact.lab} — ${subjectCases}`,
+      subject: `New Rx ${order.id} — ${who0} — ${subjectCases}`,
       text: millingText(order), html: millingHtml(order),
     });
     if (dryRun) preview = { milling: info.message };
@@ -463,13 +464,13 @@ module.exports = async function handler(req, res) {
   try {
     const info = await transporter.sendMail({
       from: `"PAL Orders" <${user}>`, to: billingTo, replyTo,
-      subject: `Invoice ${order.id} — ${contact.lab} — ${money(order.total)}`,
+      subject: `Invoice ${order.id} — ${who0} — ${money(order.total)}`,
       text: billingText(order), html: billingHtml(order),
     });
     billingSent = true;
     if (dryRun) preview.billing = info.message;
   } catch (err) {
-    console.error(`[order] billing email failed for ${order.id} (${money(order.total)}, ${contact.lab}):`, mailError(err), who);
+    console.error(`[order] billing email failed for ${order.id} (${money(order.total)}, ${who0}):`, mailError(err), who);
   }
 
   let ackSent = false;

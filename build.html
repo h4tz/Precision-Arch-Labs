@@ -450,7 +450,7 @@ textarea:focus,.sel select:focus,.sel input:focus{outline:0;border-color:var(--i
         <div class="pres"><div class="pl"><span>Less pressure</span><span>More pressure</span></div>
           <div class="pt"><input type="range" id="tp2" min="-1" max="1" step="0.25" value="0" aria-valuetext="0.00 mm"><div class="ticks" id="ticks"></div><output id="tpv" for="tp2">0.00mm</output></div>
           <div class="pl pe"><span>-1.00mm</span><span>+1.00mm</span></div></div></div>
-      <div class="ctl"><label class="lab" for="cref">Case reference <span>Optional: patient initials or your lab's case number</span></label><div class="sel tx"><input id="cref" maxlength="80" autocomplete="off" placeholder="e.g. JD-1042"></div></div>
+      <div class="ctl"><label class="lab" for="cref">Case reference <span>Optional: patient initials or your own reference number</span></label><div class="sel tx"><input id="cref" maxlength="80" autocomplete="off" placeholder="e.g. JD-1042"></div></div>
       <div class="ctl"><label class="lab" for="stl">Upload files<b class="req">*</b><span id="stlHint"></span></label>
         <label class="drop" id="drop" for="stl"><input type="file" id="stl" multiple>
           <span class="dic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg></span>
@@ -549,13 +549,13 @@ footer .bt{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;bo
 </style>
 <footer><div class="wrap">
   <div class="g">
-    <div><a class="brand big" href="index.html" style="padding:0;margin-bottom:14px"><img class="lg-l plogo" src="img/logo-light.webp" alt="PAL — Precision Arches Lab" width="725" height="224"><img class="lg-d plogo" src="img/logo-dark.webp" alt="PAL — Precision Arches Lab" width="723" height="224"></a><p>Full-arch zirconia — finished, on Ti-base, on Ti-bar or unfinished — for dental laboratories.</p></div>
+    <div><a class="brand big" href="index.html" style="padding:0;margin-bottom:14px"><img class="lg-l plogo" src="img/logo-light.webp" alt="PAL — Precision Arches Lab" width="725" height="224"><img class="lg-d plogo" src="img/logo-dark.webp" alt="PAL — Precision Arches Lab" width="723" height="224"></a><p>Full-arch zirconia — finished, on Ti-base, on Ti-bar or unfinished — made to order in Houston, TX.</p></div>
     <div><h4>Arches</h4><a href="arches.html">Zirconia arch</a><a href="arches.html">Zirconia on Ti-base</a><a href="arches.html">Zirconia on Ti-bar</a><a href="arches.html">Unfinished zirconia</a></div>
     <div><h4>Ordering</h4><a href="index.html#how">How it works</a><a href="#">Shipping</a><a href="#">Case upload</a></div>
     <div><h4>Company</h4><a href="#">About</a><a href="#">Support</a><a href="index.html#contact">Contact</a></div>
     <div class="fct"><h4>Contact</h4><small>PHONE:</small><a href="tel:+14092998902">+1 (409) 299-8902</a><small>ADDRESS:</small><address>1080 W Sam Houston Pkwy N, Ste 105<br>Houston, TX 77043</address></div>
   </div>
-  <div class="bt"><span>© <span id="yr"></span> Precision Arches Lab</span><span>This site is intended for dental professionals.</span></div>
+  <div class="bt"><span>© <span id="yr"></span> Precision Arches Lab</span></div>
 </div></footer>
 <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Order"><div class="shd" id="shd"></div><aside id="dAside" data-v="cart">
   <div class="dh"><button id="dBack" aria-label="Back to order" hidden>←</button><h3 id="dTitle">Order</h3><button id="dClose" aria-label="Close order">×</button></div>
@@ -567,10 +567,10 @@ footer .bt{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;bo
     <div class="ckbody">
       <div class="cktm"><b>Test mode</b>Mock Stripe payment: no card is charged. Use <code>4242 4242 4242 4242</code>, any future date and any CVC. <code>4000 0000 0000 0002</code> shows a decline.</div>
       <div class="cksum" id="pSum"></div>
-      <div class="ckh">Lab and shipping</div>
-      <label class="ckl">Lab name<input id="cLab" autocomplete="organization"></label>
+      <div class="ckh">Your details and shipping</div>
+      <label class="ckl"><span>Business or practice name <small>· optional</small></span><input id="cLab" autocomplete="organization"></label>
       <div class="ckg2"><label class="ckl">Contact name<input id="cName" autocomplete="name"></label><label class="ckl">Phone<input id="cPh" type="tel" autocomplete="tel"></label></div>
-      <label class="ckl"><span>Email <small>· order confirmation and receipt</small></span><input id="pEm" type="email" autocomplete="email" placeholder="you@lab.com"></label>
+      <label class="ckl"><span>Email <small>· order confirmation and receipt</small></span><input id="pEm" type="email" autocomplete="email" placeholder="you@example.com"></label>
       <label class="ckl">Shipping address<input id="cSt" autocomplete="shipping street-address" placeholder="Street and suite"></label>
       <div class="ckg"><label class="ckl">City<input id="cCity" autocomplete="shipping address-level2"></label><label class="ckl">State<input id="cState" autocomplete="shipping address-level1" maxlength="60"></label><label class="ckl">ZIP<input id="cZip" autocomplete="shipping postal-code" maxlength="20"></label></div>
       <label class="ckl"><span>Notes for the lab <small>· optional</small></span><textarea id="cNotes" rows="2" maxlength="2000"></textarea></label>
@@ -924,7 +924,7 @@ $('#payF').addEventListener('submit',async e=>{e.preventDefault();if($('#payBtn'
   const mm=+ex.slice(0,2),yy=2000+ +ex.slice(2),now=new Date(),errs=[];
   const bad=(s,m)=>{$(s).classList.add('bad');errs.push(m)};
   const contact=Object.fromEntries(LAB.map(([k,id])=>[k,$(id).value.trim()]));contact.notes=$('#cNotes').value.trim();
-  [['lab','Enter your lab name.'],['name','Enter a contact name.'],['phone','Enter a phone number.']].forEach(([k,m])=>{if(!contact[k])bad(LAB.find(x=>x[0]===k)[1],m)});
+  [['name','Enter a contact name.'],['phone','Enter a phone number.']].forEach(([k,m])=>{if(!contact[k])bad(LAB.find(x=>x[0]===k)[1],m)});
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))bad('#pEm','Enter a valid email for the order confirmation.');
   [['street','Enter the shipping address.'],['city','Enter the city.'],['state','Enter the state.'],['zip','Enter the ZIP code.']].forEach(([k,m])=>{if(!contact[k])bad(LAB.find(x=>x[0]===k)[1],m)});
   if(!paid){
