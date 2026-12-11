@@ -3,7 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Precision Arch Labs</title>
+<title>Build and Order a Full Arch | Precision Arches Lab</title>
+<meta name="description" content="Set up your full-arch case online, from product and implants to screws and shades, upload your scans and send the Rx to Precision Arches Lab.">
+<link rel="canonical" href="https://www.precisionarcheslab.com/build.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Precision Arches Lab">
+<meta property="og:title" content="Build and Order a Full Arch | Precision Arches Lab">
+<meta property="og:description" content="Set up your full-arch case online, from product and implants to screws and shades, upload your scans and send the Rx to Precision Arches Lab.">
+<meta property="og:url" content="https://www.precisionarcheslab.com/build.html">
+<meta property="og:image" content="https://www.precisionarcheslab.com/img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Precision Arches Lab: full-arch zirconia">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-dark-32.png" media="(prefers-color-scheme: dark)">
@@ -416,7 +428,7 @@ textarea:focus,.sel select:focus,.sel input:focus{outline:0;border-color:var(--i
   <div class="wrap">
     <div class="bstage rv"><svg id="bsvg" viewBox="0 0 600 516" role="img" aria-label="Configured arch"></svg><span class="tag" id="btag"></span></div>
     <form class="rv" id="bform" novalidate>
-      <div class="eyebrow">Arch builder</div><h2>Build the arch.</h2>
+      <div class="eyebrow">Arch builder</div><h1 style="font-size:clamp(30px,3.6vw,46px)">Build the arch.</h1>
       <p class="lead">Set up the case the way you'd write the Rx. The arch drawing updates as you go.</p>
       <div class="ctl"><div class="lab">Product <span id="bkL"></span></div><div class="chips" id="bk"><button type="button" data-v="z">Zirconia arch</button><button type="button" data-v="b">On Ti-base</button><button type="button" data-v="t">On Ti-bar</button><button type="button" data-v="u">Unfinished</button></div></div>
       <fieldset class="ctl"><legend class="lab">Service<b class="req">*</b></legend>
@@ -543,7 +555,7 @@ footer .bt{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;bo
     <div><h4>Company</h4><a href="#">About</a><a href="#">Support</a><a href="index.html#contact">Contact</a></div>
     <div class="fct"><h4>Contact</h4><small>PHONE:</small><a href="tel:+14092998902">+1 (409) 299-8902</a><small>ADDRESS:</small><address>1080 W Sam Houston Pkwy N, Ste 105<br>Houston, TX 77043</address></div>
   </div>
-  <div class="bt"><span>© <span id="yr"></span> Precision Arch Labs</span><span>This site is intended for dental professionals.</span></div>
+  <div class="bt"><span>© <span id="yr"></span> Precision Arches Lab</span><span>This site is intended for dental professionals.</span></div>
 </div></footer>
 <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Order"><div class="shd" id="shd"></div><aside id="dAside" data-v="cart">
   <div class="dh"><button id="dBack" aria-label="Back to order" hidden>←</button><h3 id="dTitle">Order</h3><button id="dClose" aria-label="Close order">×</button></div>
@@ -1082,9 +1094,9 @@ const stg=$('.stage');if(fine&&ok){stg.addEventListener('pointermove',e=>{const 
   stg.style.transform=`perspective(1100px) rotateY(${x*9}deg) rotateX(${-y*7}deg)`;$$('.badge').forEach((b,i)=>b.style.translate=`${x*(14+i*8)}px ${y*(10+i*6)}px`)});
   stg.addEventListener('pointerleave',()=>{stg.style.transform='';$$('.badge').forEach(b=>b.style.translate='')})}
 // section headings: word reveal on scroll
-$$('section:not(.hero) h2').forEach(h=>{if(!ok){return}h.innerHTML=h.innerHTML.replace(/(<span[^>]*>.*?<\/span>|[^\s<>]+)/g,w=>`<span class="sw2"><span>${w}</span></span>`)});
+$$('section:not(.hero) h1,section:not(.hero) h2').forEach(h=>{if(!ok){return}h.innerHTML=h.innerHTML.replace(/(<span[^>]*>.*?<\/span>|[^\s<>]+)/g,w=>`<span class="sw2"><span>${w}</span></span>`)});
 const hio=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;hio.unobserve(x.target);A({targets:x.target.querySelectorAll('.sw2>span'),translateY:['105%',0],duration:1000,delay:A.stagger(45),easing:'easeOutExpo'})}),{threshold:.4});
-if(ok)$$('section:not(.hero) h2').forEach(h=>hio.observe(h));
+if(ok)$$('section:not(.hero) h1,section:not(.hero) h2').forEach(h=>hio.observe(h));
 // staggered card entrances
 const gio=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;gio.unobserve(x.target);
   A({targets:x.target.children,translateY:[40,0],opacity:[0,1],scale:[.97,1],duration:1000,delay:A.stagger(110),easing:'easeOutQuart'})}),{threshold:.15});
