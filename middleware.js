@@ -25,6 +25,10 @@ const PUBLIC = new Set([
   '/img/favicon-32.png', '/img/favicon-dark-32.png', '/img/icon-192.png', '/img/apple-touch-icon.png',
 ]);
 
+// Pages still waiting for details. Only the team can open them, even after SITE_LIVE is "true".
+// When a page is finished: fill in every <mark>, remove its draft note and noindex tag, then remove it here.
+const DRAFTS = new Set(['/shipping.html', '/warranty.html', '/terms.html', '/support.html']);
+
 const PRIVATE = { 'Cache-Control': 'private, no-cache', 'X-Robots-Tag': 'noindex' };
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
@@ -58,6 +62,17 @@ async function isTeam(request, password) {
   return same(signature, await hmac(password, `team:${expires}`));
 }
 
+function isDraft(path) {
+  let plain = path;
+  try { plain = decodeURIComponent(path); } catch { /* keep the raw path */ }
+  return DRAFTS.has(plain.replace(/\/+/g, '/').toLowerCase());
+}
+
+function toHome() {
+  // Temporary, so search engines keep the real addresses for launch.
+  return new Response(null, { status: 302, headers: { Location: '/', ...NO_STORE } });
+}
+
 function redirect(path, headers) {
   return new Response(null, { status: 303, headers: { Location: path, ...NO_STORE, ...headers } });
 }
@@ -79,12 +94,14 @@ export default async function middleware(request) {
   const url = new URL(request.url);
   const path = url.pathname;
 
-  if (process.env.SITE_LIVE === 'true') {
-    return ['/team', '/team.html', '/soon.html'].includes(path) ? redirect('/') : next();
-  }
-
   const setting = process.env.TEAM_PASSWORD || '';
   const password = setting.length >= MIN_PASSWORD ? setting : '';
+
+  if (process.env.SITE_LIVE === 'true' && path !== '/team') {
+    if (path === '/team.html' || path === '/soon.html') return redirect('/');
+    if (!isDraft(path)) return next();
+    return password && await isTeam(request, password) ? next({ headers: PRIVATE }) : toHome();
+  }
 
   if (path === '/team') {
     if (request.method === 'POST') return signIn(request, password);
@@ -102,8 +119,5 @@ export default async function middleware(request) {
   if (path === '/' || path === '/index.html') {
     return rewrite(new URL('/soon.html', url), { headers: NO_STORE });
   }
-  if (PUBLIC.has(path)) return next();
-
-  // Temporary, so search engines keep the real addresses for launch.
-  return new Response(null, { status: 302, headers: { Location: '/', ...NO_STORE } });
+  return PUBLIC.has(path) ? next() : toHome();
 }

@@ -489,7 +489,7 @@ footer .g{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,.
 footer h4{font:600 14px "Inter Tight",sans-serif;color:var(--ink);margin:0 0 12px}
 footer a{display:block;text-decoration:none;padding:4px 0}footer a:hover{color:var(--ink)}
 footer .bt{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:40px;padding-top:20px;font-size:13px}
-@media(max-width:800px){footer .g{grid-template-columns:1fr 1fr}}
+@media(max-width:800px){footer .g{grid-template-columns:1fr 1fr}.fct{grid-column:1/-1}}
 .drawer{position:fixed;inset:0;z-index:60;display:none}.drawer.on{display:block}
 .drawer .shd{position:absolute;inset:0;background:#0006;animation:fi .25s}
 .drawer aside{position:absolute;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--bg);display:flex;flex-direction:column;animation:si .35s cubic-bezier(.2,.8,.2,1);box-shadow:-20px 0 60px #0003}
@@ -549,11 +549,11 @@ footer .bt{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;bo
 </style>
 <footer><div class="wrap">
   <div class="g">
-    <div><a class="brand big" href="index.html" style="padding:0;margin-bottom:14px"><img class="lg-l plogo" src="img/logo-light.webp" alt="PAL — Precision Arches Lab" width="725" height="224"><img class="lg-d plogo" src="img/logo-dark.webp" alt="PAL — Precision Arches Lab" width="723" height="224"></a><p>Full-arch zirconia — finished, on Ti-base, on Ti-bar or unfinished — made to order in Houston, TX.</p></div>
+    <div><a class="brand big" href="index.html" style="padding:0;margin-bottom:14px"><img class="lg-l plogo" src="img/logo-light.webp" alt="PAL — Precision Arches Lab" width="725" height="224"><img class="lg-d plogo" src="img/logo-dark.webp" alt="PAL — Precision Arches Lab" width="723" height="224"></a><p>Full-arch zirconia, made to order. Manufactured in an FDA-registered facility.</p></div>
     <div><h4>Arches</h4><a href="arches.html">Zirconia arch</a><a href="arches.html">Zirconia on Ti-base</a><a href="arches.html">Zirconia on Ti-bar</a><a href="arches.html">Unfinished zirconia</a></div>
-    <div><h4>Ordering</h4><a href="index.html#how">How it works</a><a href="#">Shipping</a><a href="#">Case upload</a></div>
-    <div><h4>Company</h4><a href="#">About</a><a href="#">Support</a><a href="index.html#contact">Contact</a><a href="privacy.html">Privacy Policy</a></div>
-    <div class="fct"><h4>Contact</h4><small>PHONE:</small><a href="tel:+14093058553">+1 (409) 305-8553</a><small>ADDRESS:</small><address>1080 W Sam Houston Pkwy N, Ste 105<br>Houston, TX 77043</address></div>
+    <div><h4>Ordering</h4><a href="index.html#how">How it works</a><a href="build.html">Case upload</a><a href="shipping.html">Shipping</a><a href="warranty.html">Warranty</a><a href="support.html#faq">FAQ</a></div>
+    <div><h4>Company</h4><a href="about.html">About</a><a href="support.html">Support</a><a href="index.html#contact">Contact</a><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></div>
+    <div class="fct"><h4>Contact</h4><small>PHONE:</small><a href="tel:+14093058553">+1 (409) 305-8553</a><small>EMAIL:</small><a href="mailto:info@precisionarcheslab.com" style="overflow-wrap:anywhere">info@precisionarcheslab.com</a><small>ADDRESS:</small><address>1080 W Sam Houston Pkwy N, Ste 105<br>Houston, TX 77043</address></div>
   </div>
   <div class="bt"><span>© <span id="yr"></span> Precision Arches Lab</span></div>
 </div></footer>
@@ -654,7 +654,7 @@ hero();
   if(!reduce){new IntersectionObserver(es=>{seen=es[0].isIntersecting;if(seen){const p=v.play();p&&p.catch(()=>{})}else v.pause()},{threshold:.15}).observe(hs)}}}
 
 
-// dispatch countdown (sample cutoff 14:00 America/Chicago, Mon–Fri)
+// dispatch countdown (order cutoff 14:00 America/Chicago, Mon–Fri)
 const CUT={h:14,m:0,tz:'America/Chicago'};
 const parts=d=>Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:CUT.tz,hourCycle:'h23',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(d).map(x=>[x.type,x.value]));
 const tick=()=>{const now=new Date();let left=0,label='Time left to start your turnaround today';
@@ -967,7 +967,7 @@ $('#q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=e.targe
 
 $('#menuB').addEventListener('click',()=>{const o=$('#mnav').classList.toggle('on');$('#menuB').setAttribute('aria-expanded',o)});
 $$('#mnav a').forEach(a=>a.addEventListener('click',()=>{$('#mnav').classList.remove('on');$('#menuB').setAttribute('aria-expanded',false)}));
-$('#nlf').addEventListener('submit',e=>{e.preventDefault();const v=$('#nle').value;$('#nlm').textContent=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?'Sign-up isn\'t connected in this preview, so nothing was sent.':'Please enter a valid work email.'});
+$('#nlf').addEventListener('submit',e=>{e.preventDefault();const v=$('#nle').value;$('#nlm').textContent=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?'This form isn\'t open yet, so nothing was sent. Please email info@precisionarcheslab.com.':'Please enter a valid work email.'});
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1});
 $$('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*.06+'s';io.observe(el)});
 const nio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});

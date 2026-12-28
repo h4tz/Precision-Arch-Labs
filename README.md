@@ -9,6 +9,10 @@ Static website for PAL (Precision Arches Lab), a lab-to-lab full-arch zirconia l
 | `index.html` | Landing page: hero (Ti-bar / Ti-base video), 10-year warranty, turnaround calendar, how it works, sign-up |
 | `arches.html` | The four products with prices, product videos and the comparison table |
 | `build.html` | Arch builder / order form (product, service, arch, implants, screw type, return date, shades, file upload) |
+| `about.html`, `support.html`, `shipping.html`, `warranty.html`, `terms.html` | Company and policy pages. The FAQ is on the Support page. |
+| `privacy.html` | Privacy Policy |
+
+Details still missing from a page are marked `<mark>[like this]</mark>`. Pages with missing details are listed as `DRAFTS` in `middleware.js`, so the public can't open them, even after launch.
 
 Each page is self-contained (styles and scripts are inside the HTML file).
 
@@ -97,4 +101,3 @@ Any future expiry date and any CVC work. `MockStripe.createPaymentIntent()` and 
 
 - Real payments (Stripe)
 - Newsletter sign-up
-- Warranty terms link
