@@ -862,7 +862,7 @@ const drawCart=()=>{const n=cart.reduce((a,c)=>a+c.q,0);$('#cartN').textContent=
   $$('#dl button').forEach(b=>b.addEventListener('click',()=>{cart.splice(+b.dataset.i,1);paid=null;drawCart()}))};
 
 /* Scan uploads: files go straight from the browser to Vercel Blob storage (see api/upload.js),
-   and the order email links to them. Each file is uploaded once; its link is reused if the case is added again. */
+   and the order email links to them. Each file is uploaded once; its link is reused if adding the case has to be retried. */
 const OK_EXT=/\.(stl|ply|obj|3mf|dcm|dicom|zip|pdf|jpe?g|png|heic|webp)$/i,MAX_FILE=250*1024*1024;
 let blobUpload=null;
 const getUpload=async()=>blobUpload||(blobUpload=(await import('https://esm.sh/@vercel/blob@2.9.0/client')).upload);
@@ -893,6 +893,7 @@ $('#bform').addEventListener('submit',async e=>{e.preventDefault();if($('#bAdd')
   cart.push({n:`${n} × ${KN[B.k]}`,s:`${ref?'Ref '+ref+' · ':''}${svc()==='dm'?'Design plus Milling':'Only Milling'} · ${AN[B.a]} · ${impT()} · ${isys} · ${aplat} · ${$('#screw').value} · Tooth ${$('#tsh').value}${gsh?' · Tissue '+gsh:''} · Pressure ${(v>0?'+':'')+v.toFixed(2)} mm${rd?' · Return by '+fd(new Date(rd+'T12:00:00Z')):''}${svc()==='dm'&&dc?' · Changes: '+dc:''} · Files: ${up.map(f=>f.name).join(', ')}`,q:n,p:PRICE[B.k]*n*100,
     d:{k:B.k,svc:svc(),a:B.a,iu:B.a==='l'?null:B.iu,il:B.a==='u'?null:B.il,isys,aplat,screw:$('#screw').value,tsh:$('#tsh').value,gsh,pressure:v,rdate:rd,dc,ref,files:up}});
   paid=null;
+  files.length=0;$('#cref').value='';$('#dc').value='';renderFiles();build(); // the next case must not carry this patient's files, reference or notes
   const st=$('.bstage');st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash');
   drawCart();toast('Added to order');$('#drawer').classList.add('on');$('#dClose').focus()});
 const close=()=>{$('#drawer').classList.remove('on');if($('#dAside').dataset.v==='done')view('cart');$('#cartBtn').focus()};
