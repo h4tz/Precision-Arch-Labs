@@ -525,6 +525,7 @@ footer .g{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,.
 footer h4{font:600 14px "Inter Tight",sans-serif;color:var(--ink);margin:0 0 12px}
 footer a{display:block;text-decoration:none;padding:4px 0}footer a:hover{color:var(--ink)}
 footer .bt{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:40px;padding-top:20px;font-size:13px}
+@media(min-width:801px) and (max-width:1100px){footer .g{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.6fr)}footer .g>:first-child{grid-column:1/-1}}
 @media(max-width:800px){footer .g{grid-template-columns:1fr 1fr}.fct{grid-column:1/-1}}
 .drawer{position:fixed;inset:0;z-index:60;display:none}.drawer.on{display:block}
 .drawer .shd{position:absolute;inset:0;background:#0006;animation:fi .25s}

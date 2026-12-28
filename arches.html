@@ -253,6 +253,7 @@ tr:last-child th,tr:last-child td{border-bottom:0}
 thead th{font:600 15px "Inter Tight",sans-serif}
 tbody th{font-weight:500;color:var(--mute);width:16%}td b{font:600 17px "Inter Tight",sans-serif}
 @media(max-width:820px){.two{grid-template-columns:1fr}}
+@media(max-width:1060px){.pc .ft .dd2{display:inline-grid;grid-template-columns:auto auto;gap:2px 8px}.pc .ft .dd2 small{grid-column:2}.pc .ft .btn{flex:none;white-space:nowrap}}
 @media(max-width:900px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack th,.stack td{border:0;padding:3px 0}.stack td{display:flow-root;padding-inline-start:8.5em}.stack td b{font-size:15px}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute);font-size:13px}.stack tbody th{width:auto;color:var(--ink);font-weight:600}}
 #hsvg,.pc>svg,#bsvg{visibility:hidden}
 .pposter{position:absolute;left:0;top:0;width:100%;aspect-ratio:600/380;object-fit:contain;z-index:1;pointer-events:none;transition:opacity .5s}.pvid{position:absolute;left:0;top:0;width:100%;aspect-ratio:600/380;object-fit:contain;z-index:1;pointer-events:none;opacity:0;transition:opacity .4s}.pvid.on{opacity:1}.pposter.off{opacity:0}
@@ -479,6 +480,7 @@ footer .g{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,.
 footer h4{font:600 14px "Inter Tight",sans-serif;color:var(--ink);margin:0 0 12px}
 footer a{display:block;text-decoration:none;padding:4px 0}footer a:hover{color:var(--ink)}
 footer .bt{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:40px;padding-top:20px;font-size:13px}
+@media(min-width:801px) and (max-width:1100px){footer .g{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.6fr)}footer .g>:first-child{grid-column:1/-1}}
 @media(max-width:800px){footer .g{grid-template-columns:1fr 1fr}.fct{grid-column:1/-1}}
 .drawer{position:fixed;inset:0;z-index:60;display:none}.drawer.on{display:block}
 .drawer .shd{position:absolute;inset:0;background:#0006;animation:fi .25s}
