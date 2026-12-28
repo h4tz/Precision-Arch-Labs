@@ -40,11 +40,12 @@ then visit http://localhost:8000
 
 ## Deploy (Vercel)
 
-The site is static, plus two Vercel serverless functions in `api/`:
+The site is static, plus three Vercel serverless functions in `api/`:
 
 | File | What it does |
 |---|---|
 | `api/order.js` | Receives the order after checkout, re-checks every field, works out the price on the server and emails milling (Rx and files), billing (invoice details) and the customer through Gmail (Nodemailer). |
+| `api/lead.js` | Emails the team when someone leaves their address in the homepage "Get started" form. |
 | `api/upload.js` | Lets the browser upload scan files straight to Vercel Blob storage (up to 250 MB each). The order email links to the files. |
 
 Import the GitHub repo into Vercel (no build settings needed), then set these environment variables in **Vercel → Project → Settings → Environment Variables**:
@@ -55,6 +56,7 @@ Import the GitHub repo into Vercel (no build settings needed), then set these en
 | `GMAIL_APP_PASSWORD` | A Gmail App Password for that account (Google Account → Security → 2-Step Verification → App passwords) |
 | `MAIL_TO_MILLING` | Optional. Who gets the Rx and scan files (no prices). Default `milling@precisionarcheslab.com`. Several addresses: comma-separated. |
 | `MAIL_TO_BILLING` | Optional. Who gets the invoice details (line items, total, payment; no files). Default `billing@precisionarcheslab.com`. |
+| `MAIL_TO_LEADS` | Optional. Who gets "Get started" requests. Default `info@precisionarcheslab.com`. |
 | `BLOB_READ_WRITE_TOKEN` | Added automatically when you create a Blob store (Storage → Create → Blob) and connect it to the project |
 
 Redeploy after changing a variable. Every branch gets its own preview link, so `dev` can be tested end to end without touching `main`.
@@ -106,4 +108,3 @@ Any future expiry date and any CVC work. `MockStripe.createPaymentIntent()` and 
 ## Not yet connected
 
 - Real payments (Stripe)
-- Newsletter sign-up

@@ -514,7 +514,7 @@ textarea:focus,.sel select:focus,.sel input:focus{outline:0;border-color:var(--i
       <div class="st glass rv"><small>Step 4</small><h3>Dispatched to you</h3><p>Cases in before the cutoff start their turnaround that day.</p></div>
     </div>
     <div class="nl rv" id="contact"><div><h2 style="font-size:clamp(26px,3vw,36px)">Send your first arch.</h2><p>Leave your work email and we'll help you send your first case.</p></div>
-      <form id="nlf" novalidate><input type="email" id="nle" placeholder="Work email" aria-label="Work email" autocomplete="email"><button class="btn" type="submit">Get started</button><span class="msg" id="nlm" role="status"></span></form></div>
+      <form id="nlf" novalidate><input type="email" id="nle" placeholder="Work email" aria-label="Work email" autocomplete="email"><input id="nlw" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;min-width:0;width:1px;height:1px"><button class="btn" type="submit" id="nlb">Get started</button><span class="msg" id="nlm" role="status"></span></form></div>
   </div>
 </section>
 
@@ -699,7 +699,12 @@ $('#q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=e.targe
 
 $('#menuB').addEventListener('click',()=>{const o=$('#mnav').classList.toggle('on');$('#menuB').setAttribute('aria-expanded',o)});
 $$('#mnav a').forEach(a=>a.addEventListener('click',()=>{$('#mnav').classList.remove('on');$('#menuB').setAttribute('aria-expanded',false)}));
-$('#nlf').addEventListener('submit',e=>{e.preventDefault();const v=$('#nle').value;$('#nlm').textContent=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?'This form isn\'t open yet, so nothing was sent. Please email info@precisionarcheslab.com.':'Please enter a valid work email.'});
+$('#nlf').addEventListener('submit',async e=>{e.preventDefault();const b=$('#nlb'),m=$('#nlm'),v=$('#nle').value.trim();if(b.disabled)return;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){m.textContent='Please enter a valid work email.';$('#nle').focus();return}
+  b.disabled=true;m.textContent='Sending…';let j;
+  try{const r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:v,website:$('#nlw').value})});j=await r.json()}catch{j={}}
+  b.disabled=false;if(j.ok)$('#nle').value='';
+  m.textContent=j.ok?'Thank you. We\'ll email you to help with your first case.':j.error||'We could not send this. Please email info@precisionarcheslab.com.'});
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1});
 $$('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*.06+'s';io.observe(el)});
 const nio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});

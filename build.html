@@ -992,7 +992,6 @@ $('#q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=e.targe
 
 $('#menuB').addEventListener('click',()=>{const o=$('#mnav').classList.toggle('on');$('#menuB').setAttribute('aria-expanded',o)});
 $$('#mnav a').forEach(a=>a.addEventListener('click',()=>{$('#mnav').classList.remove('on');$('#menuB').setAttribute('aria-expanded',false)}));
-$('#nlf').addEventListener('submit',e=>{e.preventDefault();const v=$('#nle').value;$('#nlm').textContent=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?'This form isn\'t open yet, so nothing was sent. Please email info@precisionarcheslab.com.':'Please enter a valid work email.'});
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1});
 $$('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*.06+'s';io.observe(el)});
 const nio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
