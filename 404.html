@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | Precision Arches Lab</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-dark-32.png" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#0E0F11);--sf:light-dark(#F4F4F2,#17181B);--sf2:light-dark(#ECECE9,#1F2024);--ink:light-dark(#121316,#EDEDEB);--mute:light-dark(#6A6D73,#9A9DA3);--line:light-dark(#E4E4E0,#2A2B30);--btn:light-dark(#121316,#F2F1EC);--btnInk:light-dark(#fff,#121316)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;letter-spacing:-.025em;line-height:1.06;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,3.6vw,46px)}h3{font-size:18px;letter-spacing:-.01em}
+p{margin:0}button{font:inherit;color:inherit}a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,18px)}
+.band{padding:clamp(64px,9vw,120px) 0}
+.eyebrow{font-size:14px;color:var(--mute);margin-bottom:14px}
+.lead{color:var(--mute);font-size:17px;max-width:56ch;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:12px;border:0;cursor:pointer;font:600 15px "Inter Tight",sans-serif;text-decoration:none;transition:transform .15s,background .2s}
+.btn.pri{background:var(--btn);color:var(--btnInk)}.btn.pri:active{transform:scale(.98)}
+.btn.sec{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.btn.sec:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
+.ph{border-bottom:1px dashed currentColor;opacity:.7;white-space:nowrap}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s ease}.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+.lg-d{display:none!important}:root[data-theme=dark] .lg-l{display:none!important}:root[data-theme=dark] .lg-d{display:block!important}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lg-l{display:none!important}:root:not([data-theme=light]) .lg-d{display:block!important}}
+.lmk{display:flex}.lmk img{height:40px;width:auto;display:block}.lwm{display:flex;flex-direction:column;justify-content:center;line-height:1;color:var(--ink)}.lwm b{font:600 25px/1 "Inter Tight",sans-serif;letter-spacing:.08em}.lwm small{font:600 10px/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;margin-top:5px;white-space:nowrap}.brand.big .lmk img{height:54px}.brand.big .lwm b{font-size:32px}.brand.big .lwm small{font-size:11.5px;margin-top:6px}@media(max-width:420px){.lwm small{font-size:8.5px;letter-spacing:.16em}.lwm b{font-size:22px}.lmk img{height:34px}}
+.plogo{height:54px;width:auto;display:block}.brand.big .plogo{height:72px}@media(max-width:420px){.plogo{height:44px}}
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:22px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 17px "Inter Tight",sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.top nav{display:flex;gap:2px}
+.top nav a{color:var(--mute);text-decoration:none;font-size:14.5px;padding:10px 12px;border-radius:8px;white-space:nowrap}.top nav a:hover,.top nav a.on{color:var(--ink)}
+.srch{margin-left:auto;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:12px;background:var(--sf);color:var(--mute);width:min(260px,26vw)}
+.srch input{border:0;background:transparent;font:15px Inter,sans-serif;color:var(--ink);width:100%;outline:0}
+.ib{position:relative;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;display:grid;place-items:center;cursor:pointer;flex:none}
+.ib b{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--btn);color:var(--btnInk);font:600 11px Inter,sans-serif;display:grid;place-items:center;padding:0 5px;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.ib b.on{transform:scale(1)}
+.menu{display:none}
+@media(max-width:1180px){.srch{width:44px;padding:0;justify-content:center}.srch input{display:none}}
+@media(max-width:1020px){.top nav{display:none}.menu{display:grid}.srch{width:auto;flex:1}}
+@media(max-width:560px){.srch{display:none}.menu{margin-left:auto}}
+.mnav{display:none;border-top:1px solid var(--line);padding:8px max(4vw,18px) 16px}.mnav.on{display:grid}.mnav a{padding:14px 0;text-decoration:none;border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);padding:56px 0 32px;font-size:14px;color:var(--mute)}
+footer .g{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,.8fr)) minmax(0,1.2fr);gap:32px}
+.fct small{display:block;font:700 12px "Inter Tight",sans-serif;letter-spacing:.08em;color:var(--ink);margin:4px 0 4px}.fct small+a{padding:0 0 14px;font-size:15px}.fct address{font-style:normal;font-size:15px;line-height:1.5}
+footer h4{font:600 14px "Inter Tight",sans-serif;color:var(--ink);margin:0 0 12px}
+footer a{display:block;text-decoration:none;padding:4px 0}footer a:hover{color:var(--ink)}
+footer .bt{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:40px;padding-top:20px;font-size:13px}
+@media(min-width:801px) and (max-width:1100px){footer .g{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.6fr)}footer .g>:first-child{grid-column:1/-1}}
+@media(max-width:800px){footer .g{grid-template-columns:1fr 1fr}.fct{grid-column:1/-1}}
+.top .wrap{justify-content:space-between}
+.legal{max-width:760px;margin:0 auto;padding:clamp(48px,7vw,96px) max(4vw,18px) clamp(64px,8vw,110px)}
+.legal h1{font-size:clamp(34px,4.6vw,54px);margin-bottom:18px}
+.legal .meta{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;font-size:15px;color:var(--mute);padding:20px 22px;border-radius:16px;background:var(--sf);margin:26px 0 34px}
+.legal .meta b{color:var(--ink);font-weight:600}
+.legal h2{font-size:clamp(21px,2.4vw,26px);letter-spacing:-.015em;margin:42px 0 14px;scroll-margin-top:90px}
+.legal h3{font-size:16.5px;margin:22px 0 8px}
+.legal p{margin:0 0 12px;color:var(--ink)}
+.legal ul{margin:0 0 14px;padding-left:22px}.legal li{margin:4px 0}
+.legal a{text-underline-offset:3px}
+.legal .note{font-size:14.5px;color:var(--mute);border-left:2px solid var(--line);padding-left:14px}
+.legal address{font-style:normal;line-height:1.7}
+@media(max-width:560px){.legal .meta{grid-template-columns:1fr}.legal .meta b{margin-top:6px}}
+.legal mark{background:color-mix(in srgb,#B99B6B 28%,transparent);color:inherit;padding:1px 4px;border-radius:4px}
+.legal .draft{font-size:14.5px;padding:12px 16px;border-radius:12px;background:var(--sf);margin:22px 0 26px}
+.legal .lead{margin:0 0 20px;color:var(--mute)}
+.legal .acts{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Precision Arches Lab — home"><img class="lg-l plogo" src="/img/logo-light.webp" alt="PAL — Precision Arches Lab" width="725" height="224"><img class="lg-d plogo" src="/img/logo-dark.webp" alt="PAL — Precision Arches Lab" width="723" height="224"></a>
+    <nav aria-label="Main" style="display:flex"><a href="/arches.html">Arches</a><a href="/build.html">Build</a></nav>
+  </div>
+</header>
+<main class="legal">
+  <p class="eyebrow">Error 404</p>
+  <h1>Page not found</h1>
+  <p>This page doesn't exist or has moved. Check the address, or start from one of these pages.</p>
+  <div class="acts"><a class="btn pri" href="/">Go to home</a><a class="btn sec" href="/build.html">Build an arch</a></div>
+</main>
+<footer><div class="wrap">
+  <div class="g">
+    <div><a class="brand big" href="/" style="padding:0;margin-bottom:14px"><img class="lg-l plogo" src="/img/logo-light.webp" alt="PAL — Precision Arches Lab" width="725" height="224"><img class="lg-d plogo" src="/img/logo-dark.webp" alt="PAL — Precision Arches Lab" width="723" height="224"></a><p>Full-arch zirconia, made to order. Manufactured in an FDA-registered facility.</p></div>
+    <div><h4>Arches</h4><a href="/arches.html">Zirconia arch</a><a href="/arches.html">Zirconia on Ti-base</a><a href="/arches.html">Zirconia on Ti-bar</a><a href="/arches.html">Unfinished zirconia</a></div>
+    <div><h4>Ordering</h4><a href="/#how">How it works</a><a href="/build.html">Case upload</a><a href="/shipping.html">Shipping</a><a href="/warranty.html">Warranty</a><a href="/support.html#faq">FAQ</a></div>
+    <div><h4>Company</h4><a href="/about.html">About</a><a href="/support.html">Support</a><a href="/#contact">Contact</a><a href="/terms.html">Terms of Service</a><a href="/privacy.html">Privacy Policy</a></div>
+    <div class="fct"><h4>Contact</h4><small>PHONE:</small><a href="tel:+14093058553">+1 (409) 305-8553</a><small>EMAIL:</small><a href="mailto:info@precisionarcheslab.com" style="overflow-wrap:anywhere">info@precisionarcheslab.com</a><small>ADDRESS:</small><address>1080 W Sam Houston Pkwy N, Ste 105<br>Houston, TX 77043</address></div>
+  </div>
+  <div class="bt"><span>© <span id="yr"></span> Precision Arches Lab</span></div>
+</div></footer>
+<script>document.getElementById('yr').textContent=new Date().getFullYear()</script>
+</body>
+</html>
