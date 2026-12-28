@@ -36,7 +36,10 @@ h1{font:600 clamp(44px,6.4vw,88px)/1 "Inter Tight",Inter,sans-serif;letter-spaci
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:12px;font:600 15px "Inter Tight",sans-serif;text-decoration:none;box-shadow:inset 0 0 0 1px var(--line)}
 .btn:hover{box-shadow:inset 0 0 0 1px var(--ink)}
 .btn.pri{background:var(--btn);color:var(--btnInk);box-shadow:none}
-.pic{width:100%;height:auto;aspect-ratio:1134/480;object-fit:cover;display:block}
+.pic{position:relative;aspect-ratio:1134/892}
+.pic img,.pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .6s}
+.pic video{opacity:0;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 72%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 72%,transparent 100%)}
+.pic.on video{opacity:1}.pic.on img{opacity:0}
 footer .wrap{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;color:var(--mute);font-size:14px}
 footer .wrap::before{content:"";flex-basis:100%;border-top:1px solid var(--line);margin-bottom:12px}
 footer{padding-bottom:24px}footer a{padding:4px 0}footer a:hover{color:var(--ink)}
@@ -52,8 +55,16 @@ footer{padding-bottom:24px}footer a{padding:4px 0}footer a:hover{color:var(--ink
     <p class="lead">Full-arch zirconia restorations, made to order. Our website is almost ready. Until then, call or email us.</p>
     <div class="acts"><a class="btn pri" href="tel:+14093058553">+1 (409) 305-8553</a><a class="btn" href="mailto:info@precisionarcheslab.com">info@precisionarcheslab.com</a></div>
   </div>
-  <img class="pic" src="/img/hero-tibar.webp" alt="Full-arch zirconia restoration, front view">
+  <div class="pic"><img src="/img/hero-tibar.webp" alt="Full-arch zirconia restoration, front view" width="1134" height="892"><video muted playsinline loop preload="auto" aria-hidden="true" tabindex="-1"></video></div>
 </div></main>
 <footer><div class="wrap"><span>© 2026 Precision Arches Lab</span><a href="/privacy.html">Privacy Policy</a></div></footer>
+<script>
+// Arch video in the visitor's light or dark theme. The still picture stays if it can't play or motion is reduced.
+const pic=document.querySelector('.pic'),v=pic.querySelector('video'),dark=matchMedia('(prefers-color-scheme:dark)'),still=matchMedia('(prefers-reduced-motion:reduce)');
+const start=()=>{pic.classList.remove('on');v.pause();if(still.matches)return;const d=dark.matches?'-dark':'';
+  v.innerHTML=`<source src="/media/hero${d}.webm" type='video/webm; codecs="av01.0.08M.08"'><source src="/media/hero${d}.mp4" type="video/mp4">`;v.muted=true;v.load();v.play().catch(()=>{})};
+v.addEventListener('playing',()=>pic.classList.add('on'));
+dark.addEventListener('change',start);still.addEventListener('change',start);start();
+</script>
 </body>
 </html>

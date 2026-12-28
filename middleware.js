@@ -21,6 +21,7 @@ const MIN_PASSWORD = 12;
 const PUBLIC = new Set([
   '/soon.html', '/team.html', '/privacy.html', '/robots.txt', '/sitemap.xml', '/favicon.ico',
   '/img/logo-light.webp', '/img/logo-dark.webp', '/img/hero-tibar.webp', '/img/og-image.jpg',
+  '/media/hero.webm', '/media/hero.mp4', '/media/hero-dark.webm', '/media/hero-dark.mp4',
   '/img/favicon-32.png', '/img/favicon-dark-32.png', '/img/icon-192.png', '/img/apple-touch-icon.png',
 ]);
 
