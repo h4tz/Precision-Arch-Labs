@@ -1,8 +1,6 @@
-'use strict';
-
 /**
  * Precision Arches Lab — order (Rx) endpoint.
- * Vercel Node.js Serverless Function (CommonJS). Same setup as the Absolute Arches contact form.
+ * Vercel Node.js Serverless Function (ES module). Same setup as the Absolute Arches contact form.
  *
  * Receives the order from build.html after checkout, re-checks every field, works out the
  * price on the server, then emails:
@@ -20,7 +18,8 @@
  *   SMTP_DRY_RUN=1      builds the emails but does not send them (Nodemailer jsonTransport)
  */
 
-const nodemailer = require('nodemailer');
+import { randomBytes } from 'node:crypto';
+import nodemailer from 'nodemailer';
 
 const PRODUCTS = {
   // title: how the product is written in the customer confirmation
@@ -129,7 +128,7 @@ function readBody(req) {
 function orderNumber() {
   const d = new Date();
   const ymd = d.toISOString().slice(2, 10).replace(/-/g, '');
-  const rand = Array.from(require('crypto').randomBytes(4), (b) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+  const rand = Array.from(randomBytes(4), (b) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
   return `PAL-${ymd}-${rand}`;
 }
 
@@ -359,7 +358,7 @@ function customerText(o) {
   ].join('\n');
 }
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'Method not allowed.' }, { Allow: 'POST' });
 
   const ip = clientIp(req);

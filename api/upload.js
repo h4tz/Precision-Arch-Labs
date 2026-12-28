@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Precision Arches Lab — scan file uploads (Vercel Blob client uploads).
  *
@@ -11,7 +9,7 @@
  * in Vercel (Storage → Create → Blob) and connect it to this project.
  */
 
-const { handleUpload } = require('@vercel/blob/client');
+import { handleUpload } from '@vercel/blob/client';
 
 const ALLOWED_EXT = /\.(stl|ply|obj|3mf|dcm|dicom|zip|pdf|jpe?g|png|heic|webp)$/i;
 const MAX_BYTES = 250 * 1024 * 1024; // 250 MB per file
@@ -23,7 +21,7 @@ function send(res, code, payload) {
   res.end(JSON.stringify(payload));
 }
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return send(res, 405, { error: 'Method not allowed.' });

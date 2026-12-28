@@ -2,9 +2,11 @@
   "name": "precision-arches-lab",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Precision Arches Lab static site with Gmail order emails and Vercel Blob file uploads",
   "dependencies": {
     "@vercel/blob": "^2.9.0",
+    "@vercel/functions": "^4.0.8",
     "nodemailer": "^7.0.13"
   }
 }

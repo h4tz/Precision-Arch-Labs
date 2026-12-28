@@ -57,6 +57,22 @@ Redeploy after changing a variable. Every branch gets its own preview link, so `
 
 Locally (`python3 -m http.server`) the pages work, but uploads and order emails need the Vercel functions.
 
+## Pre-launch lock
+
+`middleware.js` runs before every request on Vercel. Until launch:
+
+- The public sees `soon.html`. Other pages redirect to it, and `/api/*` refuses orders and uploads. `privacy.html` stays public.
+- The team signs in at `/team` and then sees the whole site at its normal addresses for 30 days. `/team?out` signs out.
+
+| Variable | Value |
+|---|---|
+| `TEAM_PASSWORD` | Password for `/team`, at least 12 characters. Changing it signs everyone out. Never commit it: this repo is public. |
+| `SITE_LIVE` | Set to `true` on launch day to open the site to everyone. Leave unset until then. |
+
+Set them for both Production and Preview, and redeploy after a change. With neither set, the site stays locked and nobody can sign in.
+
+The lock only works on Vercel, not when the files are served locally.
+
 ## Order flow
 
 1. **Add to order** (`build.html`) uploads the case files to Blob storage, then adds the case with its full Rx and an optional case reference to the order drawer, priced per arch (`PRICE`: Zirconia arch $999, On Ti-base $999, On Ti-bar $1,499, Unfinished $599; "Upper and lower" counts as two arches).
