@@ -356,7 +356,7 @@ tbody th{font-weight:500;color:var(--mute);width:16%}td b{font:600 17px "Inter T
       <div class="grid" id="tGrid"></div>
       <div class="leg"><span><i style="background:#2A2C31"></i>Case in</span><span><i style="background:#EDEDEB"></i>Business day</span><span><i style="background:#EAD8B6"></i>Ready</span></div>
       <div class="race" id="race"></div>
-      <p style="font-size:12.5px;color:#6C7077;margin-top:14px">Business days, Monday–Friday. Public holidays not shown.</p>
+      <p style="font-size:12.5px;color:#6C7077;margin-top:14px">Business days are Monday–Friday, except US public holidays.</p>
     </div>
   </div>
 </section>
@@ -622,9 +622,16 @@ hero();
 
 // dispatch countdown (order cutoff 14:00 America/Chicago, Mon–Fri)
 const CUT={h:14,m:0,tz:'America/Chicago'};
-const parts=d=>Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:CUT.tz,hourCycle:'h23',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(d).map(x=>[x.type,x.value]));
+// US federal holidays (on the day they are observed) and the facility's own closures never count as business days
+const CLOSED=[]; // facility holidays, e.g. '2027-12-24'
+const HOLS={};
+const isHol=s=>{const y=+s.slice(0,4);if(!HOLS[y]){const D=(m,d)=>new Date(Date.UTC(y,m,d,12)),nth=(m,w,n)=>D(m,1+(w-D(m,1).getUTCDay()+7)%7+(n-1)*7),obs=(m,d)=>{const g=D(m,d).getUTCDay();return D(m,d+(g===6?-1:g===0?1:0))};
+  // New Year, MLK, Presidents, Memorial, Juneteenth, Independence, Labor, Columbus, Veterans, Thanksgiving, Christmas, next New Year
+  HOLS[y]=new Set([obs(0,1),nth(0,1,3),nth(1,1,3),D(4,31-(D(4,31).getUTCDay()+6)%7),obs(5,19),obs(6,4),nth(8,1,1),nth(9,1,2),obs(10,11),nth(10,4,4),obs(11,25),obs(12,1)].map(d=>d.toISOString().slice(0,10)))}
+  return HOLS[y].has(s)||CLOSED.includes(s)};
+const parts=d=>Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:CUT.tz,hourCycle:'h23',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(d).map(x=>[x.type,x.value]));
 const tick=()=>{const now=new Date();let left=0,label='Time left to start your turnaround today';
-  for(let dd=0;dd<8;dd++){const q=parts(new Date(now.getTime()+dd*864e5));if(q.weekday==='Sat'||q.weekday==='Sun')continue;
+  for(let dd=0;dd<8;dd++){const q=parts(new Date(now.getTime()+dd*864e5));if(q.weekday==='Sat'||q.weekday==='Sun'||isHol(`${q.year}-${q.month}-${q.day}`))continue;
     const sec=(CUT.h*3600+CUT.m*60)-(+q.hour*3600+ +q.minute*60+ +q.second)+dd*86400;if(sec>0){left=sec;if(dd>0)label=`Next turnaround start · ${dd===1?'tomorrow':q.weekday}`;break}}
   const h=Math.floor(left/3600),m=Math.floor(left%3600/60),s=left%60,z=n=>String(n).padStart(2,'0');
   $('#clk').innerHTML=`<span>${z(h)}<i>hrs</i></span><b>:</b><span>${z(m)}<i>min</i></span><b>:</b><span>${z(s)}<i>sec</i></span>`;
@@ -636,7 +643,7 @@ const TAT={z:10,b:10,t:15,u:10};
 const KN={z:'Zirconia arch',b:'Zirconia on Ti-base',t:'Zirconia on Ti-bar',u:'Unfinished zirconia'},AN={u:'Upper',l:'Lower',b:'Upper and lower'};
 const ctToday=()=>{const q=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:CUT.tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
   return{d:new Date(Date.UTC(+q.year,+q.month-1,+q.day,12)),mins:+q.hour*60+ +q.minute}};
-const wk=d=>{const g=d.getUTCDay();return g>0&&g<6};
+const wk=d=>{const g=d.getUTCDay();return g>0&&g<6&&!isHol(d.toISOString().slice(0,10))};
 const addD=(d,n)=>new Date(d.getTime()+n*864e5);
 const startDay=()=>{const t=ctToday();let d=t.d;if(!wk(d)||t.mins>=CUT.h*60+CUT.m){d=addD(d,1);while(!wk(d))d=addD(d,1)}return d};
 const addBiz=(d,n)=>{let c=0;while(c<n){d=addD(d,1);if(wk(d))c++}return d};

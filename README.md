@@ -8,7 +8,7 @@ Static website for PAL (Precision Arches Lab), a lab-to-lab full-arch zirconia l
 |---|---|
 | `index.html` | Landing page: hero (Ti-bar / Ti-base video), 10-year warranty, turnaround calendar, how it works, sign-up |
 | `arches.html` | The four products with prices, product videos and the comparison table |
-| `build.html` | Arch builder / order form (product, service, arch, implants, screw type, return date, shades, file upload) |
+| `build.html` | Arch builder / order form (product, service, arch, implants, implant system, abutment platform, screw type, return date, shades, file upload, live price) |
 | `about.html`, `support.html`, `shipping.html`, `warranty.html`, `terms.html` | Company and policy pages. The FAQ is on the Support page. |
 | `privacy.html` | Privacy Policy |
 
@@ -82,6 +82,12 @@ The lock only works on Vercel, not when the files are served locally.
 1. **Add to order** (`build.html`) uploads the case files to Blob storage, then adds the case with its full Rx and an optional case reference to the order drawer, priced per arch (`PRICE`: Zirconia arch $999, On Ti-base $999, On Ti-bar $1,499, Unfinished $599; "Upper and lower" counts as two arches).
 2. **Checkout** asks for lab and shipping details (remembered on that device for next time) and card details.
 3. **Pay** takes a mock payment, then sends the order to `api/order.js`. Milling gets "New Rx PAL-…" with every case, the lab details and file links; billing gets "Invoice PAL-…" with the line items, total and payment. **Reply** on either goes to the customer. The customer gets a confirmation with the order number. If sending fails, **Send order** retries without paying again.
+
+### Dates and details still to confirm
+
+Business days leave out weekends and US federal holidays. Add the facility's own holidays to `CLOSED` in `index.html`, `arches.html` and `build.html`.
+
+In `build.html`, `SHIP_DAYS` is the transit time in business days (0 until confirmed). The shipping amount and the "Only Milling" price are shown as `<mark>[…]</mark>` until confirmed; "Only Milling" is charged at the normal price for now.
 
 ### Mock payments
 

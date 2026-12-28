@@ -38,7 +38,7 @@ const FILE_HOST = /^https:\/\/[a-z0-9-]+\.(public|private)\.blob\.vercel-storage
 
 const LIMITS = {
   lab: 200, name: 120, email: 254, phone: 40, street: 200, city: 100, state: 60, zip: 20,
-  notes: 2000, ref: 80, screw: 80, changes: 3000, fileName: 200, website: 200,
+  notes: 2000, ref: 80, screw: 80, implant: 120, changes: 3000, fileName: 200, website: 200,
 };
 const MAX_CASES = 10;
 const MAX_FILES = 20;
@@ -153,11 +153,17 @@ function parseItem(raw, i) {
   const product = PRODUCTS[raw.k];
   const service = SERVICES[raw.svc];
   const arch = ARCHES[raw.a];
-  const implants = Number(raw.i);
-  if (!product || !service || !arch || !IMPLANTS.has(implants)) return { error: `Case ${n} has an invalid product, service, arch or implant count.` };
+  // Upper and lower arches have their own implant count.
+  const counts = [raw.a !== 'l' && ['Upper', raw.iu], raw.a !== 'u' && ['Lower', raw.il]].filter(Boolean);
+  if (!product || !service || !arch || !counts.every(([, v]) => IMPLANTS.has(v))) return { error: `Case ${n} has an invalid product, service, arch or implant count.` };
+  const implants = counts.length > 1 ? counts.map(([k, v]) => `${k} ${v}`).join(' · ') : String(counts[0][1]);
+  const system = clean(raw.isys, LIMITS.implant);
+  const platform = clean(raw.aplat, LIMITS.implant);
+  if (!system || !platform) return { error: `Case ${n} is missing the implant system or abutment platform.` };
   const screw = clean(raw.screw, LIMITS.screw);
   if (!screw) return { error: `Case ${n} is missing a screw type.` };
-  if (!TOOTH.has(raw.tsh) || !TISSUE.has(raw.gsh)) return { error: `Case ${n} has an invalid tooth or tissue shade.` };
+  const unfinished = raw.k === 'u'; // no gingiva, so no tissue shade
+  if (!TOOTH.has(raw.tsh) || (!unfinished && !TISSUE.has(raw.gsh))) return { error: `Case ${n} has an invalid tooth or tissue shade.` };
   const pressure = Number(raw.pressure);
   if (!Number.isFinite(pressure) || pressure < -1 || pressure > 1) return { error: `Case ${n} has an invalid tissue pressure.` };
   const returnDate = typeof raw.rdate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.rdate) ? raw.rdate : '';
@@ -169,7 +175,7 @@ function parseItem(raw, i) {
   return {
     item: {
       product: product.name, title: product.title, count, unit: product.price, total: product.price * count,
-      service, arch, implants, screw, tooth: raw.tsh, tissue: raw.gsh,
+      service, arch, implants, system, platform, screw, tooth: raw.tsh, tissue: unfinished ? '' : raw.gsh,
       pressure: (pressure > 0 ? '+' : '') + pressure.toFixed(2) + ' mm',
       returnDate,
       changes: raw.svc === 'dm' ? clean(raw.dc, LIMITS.changes, true) : '',
@@ -190,10 +196,12 @@ function caseRows(it, withPrice) {
     ['Product', `${it.count} × ${it.product}`],
     ['Service', it.service],
     ['Arch', it.arch],
-    ['Implants', `${it.implants} per arch`],
+    ['Implants', it.implants],
+    ['Implant system', it.system],
+    ['Abutment platform', it.platform],
     ['Screw', it.screw],
     ['Tooth shade', it.tooth],
-    ['Tissue shade', it.tissue],
+    ...(it.tissue ? [['Tissue shade', it.tissue]] : []),
     ['Tissue pressure', it.pressure],
     ['Return by', formatDate(it.returnDate)],
     ...(it.changes ? [['Design changes', it.changes]] : []),
